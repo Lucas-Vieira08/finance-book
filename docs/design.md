@@ -153,3 +153,16 @@
 - Área de toque mínima: `44x44px`
 - Suporte a zoom de até `200%`
 - Utilizar HTML semântico e atributos apropriados
+
+## 7. Desvios intencionais em relação ao protótipo do Stitch
+
+O protótipo inicial foi feito no Stitch. A implementação mantém a identidade visual (Inter, cards brancos com borda clara, navy + verde + vermelho, rosca por categoria), mas adota as decisões abaixo por escopo e por restrições do framework.
+
+| Item | Stitch | Implementação | Motivo |
+| --- | --- | --- | --- |
+| Cores | `#091426`, `#006c49`, `#ba1a1a`, fundo `#fbf8fa` | `#0f172a`, `#10b981`, `#ef4444`, fundo `#f8fafc` (tokens em `tokens.css`) | Tokens próprios do projeto, com contraste verificado. |
+| Navegação | Menu lateral (desktop) e barra inferior (celular) | Barra superior e menu sanduíche (`<details>`) no celular | Mais simples com Bootstrap e sem JavaScript adicional. |
+| Formulários | Painel lateral sobre a listagem | Páginas separadas (`gasto-form.html`, `investimento-form.html`) | Permite validação e envio independentes da listagem. |
+| Login e cadastro | Cartão único com abas, cadastro em tela dividida | Páginas `login.html` e `cadastro.html` separadas | Uma rota por responsabilidade. |
+| Edição e exclusão | Presentes | Fora do escopo da Entrega 3 | Declarado no README. |
+| Notas, orçamento, saldo e estatísticas | Presentes como exemplo | Não implementados | Não fazem parte dos requisitos; evita dados fictícios. |
