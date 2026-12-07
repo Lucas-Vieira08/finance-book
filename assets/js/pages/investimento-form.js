@@ -113,7 +113,7 @@ if (session) {
           criadoEm: new Date().toISOString()
         });
         showAlert(feedback, 'Investimento salvo com sucesso. Redirecionando...', 'success');
-        setTimeout(() => location.assign('investimentos.html'), 700);
+        location.assign('investimentos.html');
       } catch (error) {
         showAlert(feedback, error.message, 'danger');
         setButtonLoading(submitButton, false);
