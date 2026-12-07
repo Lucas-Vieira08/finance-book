@@ -138,7 +138,7 @@
 
 ### ID 12 — Expressões regulares
 
-- **Arquivo e linhas:** `assets/js/core/validation.js:1-7`; `assets/js/core/validation.js:140-143`; `investimento-form.html:94`; `assets/js/pages/investimento-form.js:21-49`; `assets/js/pages/investimento-form.js:65-77`.
+- **Arquivo e linhas:** `assets/js/core/validation.js:1-7`; `assets/js/core/validation.js:140-143`; `investimento-form.html:94`; `assets/js/pages/investimento-form.js:22-55`; `assets/js/pages/investimento-form.js:109-121`.
 - **Evidência:** padrões para nome, e-mail, senha, descrição e ticker; o ativo do investimento usa ticker (`PETR4`, `HGLG11`) para ações e fundos e nome livre para renda fixa e criptomoedas.
 - **Verificação:** troca de tipo altera o `pattern` e a mensagem; "Bitcoin" é aceito em criptomoedas e recusado em ações.
 

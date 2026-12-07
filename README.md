@@ -78,7 +78,7 @@ A consulta é feita de forma assíncrona na página de investimentos, sem token 
 **Ativos de teste sem token:** `PETR4`, `MGLU3`, `VALE3` e `ITUB4`\
 **Integração:** implementada na Entrega 3
 
-A aplicação valida o ticker antes da consulta e trata indisponibilidade, ativo não encontrado e falhas de rede com mensagens no formulário.
+A aplicação valida o ticker antes da consulta e trata indisponibilidade, ativo não encontrado e falhas de rede com mensagens no formulário. No cadastro de ações e fundos, a cotação atual também calcula a quantidade a partir do valor investido.
 
 ---
 

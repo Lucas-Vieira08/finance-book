@@ -20,7 +20,7 @@ Base dos links: `https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/`
 
 - Padrões: <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/assets/js/core/validation.js#L1-L7>
 - Uso do `.test()`: <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/assets/js/core/validation.js#L140-L143>
-- Regra do ativo por tipo (ticker x nome livre): <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/assets/js/pages/investimento-form.js#L21-L49> e <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/assets/js/pages/investimento-form.js#L65-L77>
+- Regra do ativo por tipo (ticker x nome livre): <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/assets/js/pages/investimento-form.js#L22-L55> e <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/assets/js/pages/investimento-form.js#L109-L121>
 - `pattern` no HTML: <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/investimento-form.html#L94>
 
 **ID 13** — select, radio e checkbox chegando ao objeto gravado
@@ -79,6 +79,7 @@ Base dos links: `https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/`
 
 - `fetch`, `response.ok` e erros: <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/assets/js/services/quotes.js#L4-L47>
 - Chamada com `try/catch/finally`: <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/assets/js/pages/investimentos.js#L85-L94>
+- Cotação no formulário (calcula a quantidade a partir do valor): <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/assets/js/pages/investimento-form.js#L59-L100>
 
 ## Ainda não cobertos nesta entrega (voltam na 4ª avaliação)
 

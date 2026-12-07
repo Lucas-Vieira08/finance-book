@@ -1,7 +1,8 @@
 import { patterns, createFormValidator } from '../core/validation.js';
-import { normalizeTicker, parseCurrency, parseQuantity, todayISO } from '../core/format.js';
+import { formatCurrency, normalizeTicker, parseCurrency, parseQuantity, todayISO } from '../core/format.js';
 import { bindLogout, requireSession } from '../core/session.js';
 import { createInvestimento } from '../services/investimentos.js';
+import { fetchQuote } from '../services/quotes.js';
 import { hideAlert, setButtonLoading, showAlert } from '../ui/feedback.js';
 import { applyInputMasks } from '../ui/masks.js';
 
@@ -55,6 +56,49 @@ if (session) {
 
   applyAtivoRules();
 
+  // Cotação atual (brapi.dev): com ela, a quantidade é calculada a partir do valor investido.
+  const quoteBox = document.querySelector('#investimento-cotacao');
+  const quoteButton = document.querySelector('#investimento-cotacao-btn');
+  const quoteInfo = document.querySelector('#investimento-cotacao-info');
+  const quantityInput = document.querySelector('#investimento-quantidade');
+  const valueInput = document.querySelector('#investimento-valor');
+  let quote = null;
+
+  const syncQuoteBox = () => {
+    quoteBox.hidden = !usesTicker(tipoSelect.value) || tipoSelect.value === '';
+    quote = null;
+    quoteInfo.textContent = 'Consulte a cotação para calcular a quantidade a partir do valor investido.';
+  };
+
+  const fillQuantity = () => {
+    const amount = parseCurrency(valueInput.value);
+
+    if (quote && Number.isFinite(amount) && amount > 0) {
+      quantityInput.value = new Intl.NumberFormat('pt-BR').format(Math.floor(amount / quote.price));
+    }
+  };
+
+  tipoSelect.addEventListener('change', syncQuoteBox);
+  tickerInput.addEventListener('input', () => {
+    quote = null;
+  });
+  valueInput.addEventListener('input', fillQuantity);
+
+  quoteButton.addEventListener('click', async () => {
+    setButtonLoading(quoteButton, true, 'Consultando...');
+
+    try {
+      quote = await fetchQuote(tickerInput.value);
+      quoteInfo.textContent = `Cotação de ${quote.symbol}: ${formatCurrency(quote.price)} por cota.`;
+      fillQuantity();
+    } catch (error) {
+      quote = null;
+      quoteInfo.textContent = `${error.message} Informe a quantidade manualmente.`;
+    } finally {
+      setButtonLoading(quoteButton, false);
+    }
+  });
+
   if (!dateInput.value) {
     dateInput.value = todayISO();
   }
@@ -88,9 +132,21 @@ if (session) {
       },
       valor: {
         required: true,
-        validate: (value) => {
+        validate: (value, currentForm) => {
           const amount = parseCurrency(value);
-          return Number.isFinite(amount) && amount > 0 ? '' : 'Informe um valor maior que zero.';
+
+          if (!Number.isFinite(amount) || amount <= 0) {
+            return 'Informe um valor maior que zero.';
+          }
+
+          const quantity = parseQuantity(currentForm.elements.quantidade.value);
+
+          if (quote && Number.isFinite(quantity) && quantity * quote.price > amount) {
+            const max = Math.floor(amount / quote.price);
+            return `Com a cotação de ${formatCurrency(quote.price)}, ${formatCurrency(amount)} compram no máximo ${max} cota(s).`;
+          }
+
+          return '';
         }
       },
       data: {
