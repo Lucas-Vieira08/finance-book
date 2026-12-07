@@ -11,7 +11,10 @@ if (session) {
   const $ = window.jQuery;
   const feedback = document.querySelector('#dashboard-feedback');
   const chart = document.querySelector('#gastos-categoria-chart');
-  const colors = ['#0f172a', '#10b981', '#f59e0b', '#3b82f6', '#ef4444'];
+  const rootStyles = getComputedStyle(document.documentElement);
+  const colors = ['--fb-primary', '--fb-secondary', '--fb-warning-text', '--fb-neutral-text', '--fb-error'].map((token) =>
+    rootStyles.getPropertyValue(token).trim()
+  );
 
   bindLogout();
 

@@ -57,7 +57,7 @@ As principais tecnologias do projeto são listadas abaixo. Esta é uma lista das
 - jQuery Mask Plugin 1.14.16 — máscaras de moeda e quantidade
 - JSON Server 0.17.4 — API fake local e persistência em `db.json`
 - API pública brapi.dev — cotações de ativos
-- Web Storage (`sessionStorage`) — sessão simulada
+- Web Storage — `sessionStorage` para a sessão simulada e `localStorage` para os filtros de gastos e o último ticker consultado
 - Node.js
 - NPM
 - Git
@@ -84,9 +84,9 @@ A aplicação valida o ticker antes da consulta e trata indisponibilidade, ativo
 
 ## 🚀 Link para o projeto em produção
 
-**GitHub Pages:** pendente de publicação
+**GitHub Pages:** <https://lucas-vieira08.github.io/finance-book/>
 
-> A publicação no GitHub Pages não executa o JSON Server; a versão funcional da aplicação depende da execução local da API fake.
+> A publicação no GitHub Pages não executa o JSON Server; a versão funcional da aplicação depende da execução local da API fake (`localhost:3000`). Ao abrir o site publicado, o navegador pode pedir permissão para acessar a rede local: permita, para que o site fale com o JSON Server ligado no seu computador.
 
 ---
 
@@ -121,10 +121,12 @@ Também é possível criar uma nova conta pela tela de cadastro. A sessão é si
 
 ### Scripts disponíveis
 
-| Script        | Descrição                                                             |
-| ------------- | --------------------------------------------------------------------- |
-| `npm start`   | Inicia o JSON Server com a API e os arquivos estáticos na porta 3000. |
-| `npm run api` | Inicia somente a API fake na porta 3000.                              |
+| Script           | Descrição                                                             |
+| ---------------- | --------------------------------------------------------------------- |
+| `npm start`      | Inicia o JSON Server com a API e os arquivos estáticos na porta 3000. |
+| `npm run api`    | Inicia somente a API fake na porta 3000.                              |
+| `npm run lint`   | Executa o ESLint (`lint:js`) e o Stylelint (`lint:css`).              |
+| `npm run format` | Formata o projeto com o Prettier (`format:check` só verifica).        |
 
 > Para o fluxo de demonstração, use `npm start`; ele já entrega os arquivos estáticos e a API.
 
@@ -140,6 +142,8 @@ Os endpoints são fornecidos pelo JSON Server a partir de `db.json`:
 - `POST /investimentos`
 
 Os dados iniciais de demonstração ficam em `db.json`. Novos registros criados pela aplicação são gravados nesse arquivo.
+
+> **Atenção ao `db.json`:** o GitHub Pages publica o repositório inteiro, inclusive o `db.json`. Ele contém apenas a conta de demonstração; não faça commit do `db.json` depois de cadastros reais, pois ele ficaria público, com senhas em texto.
 
 > **Limitações:** projeto acadêmico com sessão simulada, sem autenticação real, criptografia de senhas, controle de acesso no servidor ou edição/exclusão de registros. A aplicação deve ser executada localmente; o JSON Server serve a raiz do projeto e expõe `db.json` e os endpoints, por isso os scripts são vinculados a `127.0.0.1`. A publicação no GitHub Pages não fornece a API fake necessária.
 
@@ -165,7 +169,7 @@ Itens implementados e que sei explicar. Evidências com arquivo e linhas em [doc
 
 ## 🖥️ Telas da Aplicação
 
-As capturas de tela ainda serão adicionadas.
+> **Pendente:** as capturas de tela das páginas ainda não foram adicionadas a este README.
 
 Páginas HTML implementadas:
 

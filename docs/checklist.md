@@ -53,7 +53,7 @@
 
 ### ID 02 — Layout responsivo com Framework CSS
 
-- **Arquivo e linhas:** `index.html:64-65`; `index.html:175-176`.
+- **Arquivo e linhas:** `index.html:66-67`; `index.html:178`.
 - **Evidência:** uso do grid responsivo do Bootstrap com classes `row`, `col-lg-6`, `row-cols-1` e `row-cols-md-2`.
 - **Link público (tag `entrega-2`):** pendente.
 
@@ -65,7 +65,7 @@
 
 ### ID 04 — Componentes do Framework CSS e JavaScript
 
-- **Arquivo e linhas:** `index.html:11`; `gastos.html:69`; `gastos.html:159-177`; `gastos.html:183`.
+- **Arquivo e linhas:** `index.html:12`; `gastos.html:71`; `gastos.html:177-197`; `gastos.html:202`.
 - **Evidência:** inclusão do CSS do Bootstrap, botão com `data-bs-toggle`, modal do Bootstrap e inclusão do bundle JavaScript do framework.
 - **Link público (tag `entrega-2`):** pendente.
 
@@ -101,18 +101,17 @@
 
 ### ID 10 — Formatos modernos e carregamento adaptativo
 
-- **Arquivo e linhas:** `index.html:82-90`.
+- **Arquivo e linhas:** `index.html:83-98`.
 - **Evidência:** imagens em WebP com `srcset` e `sizes` para carregamento adaptativo, além de `width`, `height` e `loading`.
 - **Link público (tag `entrega-2`):** pendente.
 
 ### ID 15 — Ambiente Node.js e NPM
 
-- **Evidência principal (configuração e dependências):** `package.json:1-36` — registra os metadados do projeto, scripts e dependências.
+- **Evidência principal (configuração e dependências):** `package.json:1-46` — registra os metadados do projeto, scripts e dependências.
 - **Evidências complementares:**
-  - `package-lock.json:182-183` — Bootstrap 5.3.8.
-  - `package-lock.json:854-855` — gh-pages 6.3.0.
-  - `package-lock.json:1079-1080` — jQuery 4.0.0.
-  - `package-lock.json:2006-2007` — uuid 14.0.2.
+  - `package-lock.json:711-713` — Bootstrap 5.3.8.
+  - `package-lock.json:1801-1803` — gh-pages 6.3.0.
+  - `package-lock.json:2087-2089` — jQuery 4.0.0.
   - `.gitignore:1-2` — exclui `node_modules` e `.env` do versionamento.
 - **Evidência de execução:** Node.js e NPM foram instalados e utilizados desde o início do projeto. O vídeo da entrega demonstrará o ambiente pelo terminal com `node -v`, `npm -v` e `npm ls`.
 - **Link público (tag `entrega-2`):** pendente.
@@ -129,75 +128,68 @@
 
 ## 📎 Evidências (Entrega 3)
 
-> Implementação validada localmente com JSON Server na porta 3000 e Chrome headless. Os links públicos continuam pendentes de publicação.
+> Site publicado em <https://lucas-vieira08.github.io/finance-book/>. O mapa com os links por ID (formato `blob/entrega-3/`) está em [mapa-entrega-3.md](mapa-entrega-3.md); ele só abre depois que a tag `entrega-3` for criada. Todas as faixas abaixo foram conferidas contra os arquivos.
 
 ### ID 11 — Validação HTML nativa
 
-- **Arquivo e linhas:** `gasto-form.html:87-128`; `investimento-form.html:87-113`; `assets/js/core/validation.js:96-120`; `assets/js/core/validation.js:176-229`.
-- **Evidência:** formulários usam `required`, `type="email"`, `type="date"`, `pattern`, `minlength`, `maxlength` e validação via `ValidityState`.
-- **Verificação:** envio vazio do formulário de gasto exibiu quatro mensagens obrigatórias e manteve o formulário na página.
+- **Arquivo e linhas:** `gasto-form.html:88-129`; `investimento-form.html:86-100`; `assets/js/core/validation.js:91-117`; `assets/js/pages/gasto-form.js:66-69`.
+- **Evidência:** formulários usam `required`, `type="date"`, `minlength`, `maxlength` e `pattern`; `getNativeMessage` converte o `ValidityState` em mensagem própria por campo; o envio mostra mensagem de sucesso ou de erro.
+- **Verificação:** envio vazio do formulário de gasto exibiu as mensagens obrigatórias e manteve o formulário na página.
 
 ### ID 12 — Expressões regulares
 
-- **Arquivo e linhas:** `assets/js/core/validation.js:1-8`; `assets/js/core/validation.js:139-146`; `investimento-form.html:87`.
-- **Evidência:** padrões para nome, e-mail, senha, descrição e ticker; o formulário de investimento também usa `pattern="[A-Z]{4}[0-9]{1,2}"`.
-- **Verificação:** o campo de e-mail e o ticker são validados antes do envio; o ticker é normalizado para maiúsculas.
+- **Arquivo e linhas:** `assets/js/core/validation.js:1-7`; `assets/js/core/validation.js:140-143`; `investimento-form.html:94`; `assets/js/pages/investimento-form.js:21-49`; `assets/js/pages/investimento-form.js:65-77`.
+- **Evidência:** padrões para nome, e-mail, senha, descrição e ticker; o ativo do investimento usa ticker (`PETR4`, `HGLG11`) para ações e fundos e nome livre para renda fixa e criptomoedas.
+- **Verificação:** troca de tipo altera o `pattern` e a mensagem; "Bitcoin" é aceito em criptomoedas e recusado em ações.
 
 ### ID 13 — Elementos de seleção
 
-- **Arquivo e linhas:** `gasto-form.html:97`; `gasto-form.html:116-137`; `investimento-form.html:92`; `gastos.html:89`.
-- **Evidência:** `select` para categoria, tipo e filtro; `radio` para forma de pagamento; `checkbox` para recorrência.
-- **Verificação:** o formulário de gasto exige uma categoria e uma forma de pagamento; o filtro de categoria altera a listagem.
+- **Arquivo e linhas:** `gasto-form.html:118-124`; `gasto-form.html:133-167`; `gasto-form.html:171-175`; `investimento-form.html:103-109`; `assets/js/pages/gasto-form.js:56-65`.
+- **Evidência:** `select` de categoria e tipo, `radio` de forma de pagamento e `checkbox` de recorrência; os valores chegam ao objeto enviado no `POST`.
+- **Verificação:** o `POST` capturado leva `categoria`, `formaPagamento` e `recorrente: true`.
 
 ### ID 14 — Web Storage
 
-- **Arquivo e linhas:** `assets/js/core/session.js:5-21`; `assets/js/core/storage.js:3-26`.
-- **Evidência:** `sessionStorage` armazena a sessão simulada; `localStorage` persiste filtros de gastos e o último ticker consultado.
-- **Verificação:** login cria a sessão, logout a remove e os filtros permanecem após recarregar a página.
+- **Arquivo e linhas:** `assets/js/core/session.js:3-25`; `assets/js/core/storage.js:3-26`; `assets/js/pages/gastos.js:23-28`.
+- **Evidência:** `sessionStorage` guarda a sessão simulada; `localStorage` persiste filtros de gastos e o último ticker, lidos ao abrir a página.
+- **Verificação:** login cria a sessão, logout a remove e os filtros permanecem após recarregar.
 
 ### ID 17 — README padronizado
 
-- **Arquivo e linhas:** `README.md:13-25`; `README.md:49-82`; `README.md:94-147`; `README.md:164-189`.
-- **Evidência:** README atualizado com escopo da Entrega 3, tecnologias, API pública, instruções de execução, scripts, API fake, organização do JavaScript e limitações.
+- **Arquivo e linhas:** `README.md:85-90`; `README.md:93-149`; `README.md:152-167`.
+- **Evidência:** link do site publicado, instruções de execução com o JSON Server e checklist da Entrega 3. Pendente: capturas de tela.
 
 ### ID 18 — Organização modular
 
-- **Arquivo e linhas:** `docs/architecture.md:207-266`; `README.md:164-176`.
+- **Arquivo e linhas:** `docs/architecture.md:207-266`; `README.md:185-198`.
 - **Evidência:** separação em `core`, `services`, `ui` e `pages`, com um módulo de entrada por página HTML.
 
 ### ID 20 — jQuery para DOM e interatividade
 
-- **Arquivo e linhas:** `assets/js/ui/tables.js:42-104`; `assets/js/ui/table-search.js:7-82`; `assets/js/pages/dashboard.js:10-106`; `assets/js/pages/gastos.js:17-58`; `assets/js/pages/investimentos.js:18-61`.
-- **Evidência:** criação de linhas, tabelas, gráfico de categorias, atualização dos cards do dashboard e busca instantânea nas listas com jQuery.
+- **Arquivo e linhas:** `assets/js/ui/feedback.js:10-13`; `assets/js/ui/table-search.js:7-82`; `assets/js/ui/tables.js:42-104`; `assets/js/pages/dashboard.js:96-110`.
+- **Evidência:** animação `fadeIn` nos alertas, busca instantânea por evento, criação de linhas de tabela e atualização dos cards do dashboard com jQuery.
 
 ### ID 21 — Plugin jQuery
 
-- **Arquivo e linhas:** `assets/js/ui/masks.js:1-15`; `gasto-form.html:92`; `investimento-form.html:103-108`; `assets/vendor/jquery-mask/jquery.mask.min.js`.
-- **Evidência:** jQuery Mask Plugin aplica máscaras de moeda e quantidade nos campos `data-mask`.
-- **Verificação:** em Chrome headless, `$.fn.mask` foi carregado e os campos de moeda/quantidade receberam máscara.
+- **Arquivo e linhas:** `assets/js/ui/masks.js:1-15`; `gasto-form.html:111`; `gasto-form.html:205-206`.
+- **Evidência:** jQuery Mask Plugin aplica máscaras de moeda e quantidade nos campos `data-mask`, carregado de `assets/vendor/jquery-mask/`.
 
 ### ID 22 — Requisições assíncronas para persistência
 
-- **Arquivo e linhas:** `assets/js/core/api.js:56-61`; `assets/js/services/gastos.js:25-26`; `assets/js/services/investimentos.js:11-12`; `assets/js/services/auth.js:23-37`.
-- **Evidência:** `POST` para `/gastos`, `/investimentos` e `/usuarios` com JSON Server.
-- **Verificação:** cadastro criou um usuário, e os formulários criaram um gasto e um investimento; os registros foram confirmados por `GET` na API.
+- **Arquivo e linhas:** `assets/js/core/api.js:56-61`; `assets/js/services/gastos.js:25-27`; `assets/js/pages/gasto-form.js:56-67`.
+- **Evidência:** `fetch` com `method: 'POST'` para `/gastos`, `/investimentos` e `/usuarios` no JSON Server.
 
 ### ID 23 — Requisições assíncronas para exibição
 
-- **Arquivo e linhas:** `assets/js/services/gastos.js:3-22`; `assets/js/services/investimentos.js:3-9`; `assets/js/pages/dashboard.js:86-98`; `assets/js/pages/gastos.js:47-51`.
-- **Evidência:** listagens, filtros e dashboard consomem `GET /gastos` e `GET /investimentos` filtrados por `usuarioId`.
-- **Verificação:** dashboard exibiu `R$ 1.625,90` em gastos, `R$ 7.264,00` investidos e `2` ativos; a listagem exibiu três gastos e dois investimentos.
+- **Arquivo e linhas:** `assets/js/services/gastos.js:3-22`; `assets/js/pages/gastos.js:54-58`.
+- **Evidência:** listagens, filtros e dashboard consomem `GET` no JSON Server filtrado por `usuarioId`, e a tabela é montada a partir da resposta.
 
 ### ID 24 — API pública de cotações
 
-- **Arquivo e linhas:** `assets/js/services/quotes.js:4-47`; `assets/js/pages/investimentos.js:66-88`; `investimentos.html:122`.
-- **Evidência:** requisição assíncrona à brapi.dev com validação de ticker, exibição de ativo, nome, preço e variação, além de tratamento de erro de rede, resposta inválida, ativo não encontrado e limite de consultas.
-- **Verificação:** consulta de `PETR4` retornou ativo, preço e variação; tickers sem cobertura gratuita recebem mensagem orientativa. Os preços variam conforme o mercado.
+- **Arquivo e linhas:** `assets/js/services/quotes.js:4-47`; `assets/js/pages/investimentos.js:85-94`.
+- **Evidência:** requisição à brapi.dev com `response.ok`, `try/catch/finally` e mensagens para rede, resposta inválida, ativo sem cobertura e limite de consultas.
 
 ### Verificação funcional geral
 
-- `node --check` passou em todos os arquivos de `assets/js`.
-- JSON Server respondeu com `usuarios=1`, `gastos=3` e `investimentos=2` após a restauração dos dados de demonstração.
-- A página `dashboard.html` sem sessão redireciona para `login.html`.
-- O fluxo de login, listagens, filtros, formulários e cotação foi executado em Chrome headless.
-- O cadastro e os `POST` de gastos/investimentos foram testados e os dados de demonstração foram restaurados ao final.
+- ESLint, Stylelint e Prettier passam; `node --check` passa em todos os arquivos de `assets/js`.
+- Fluxos testados no navegador com o JSON Server: login e logout, rota protegida, cadastro, gasto, investimento nos quatro tipos, filtros, busca, dashboard e cotação, além de API local e brapi fora do ar.

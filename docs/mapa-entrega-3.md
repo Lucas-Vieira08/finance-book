@@ -12,7 +12,7 @@ Base dos links: `https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/`
 
 **ID 11** — validação nativa com mensagens de erro e de sucesso
 
-- HTML: <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/gasto-form.html#L88-L128>
+- HTML: <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/gasto-form.html#L88-L129>
 - JS (mensagens por `ValidityState`): <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/assets/js/core/validation.js#L91-L117>
 - JS (mensagem de sucesso e de erro): <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/assets/js/pages/gasto-form.js#L66-L69>
 
@@ -20,13 +20,14 @@ Base dos links: `https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/`
 
 - Padrões: <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/assets/js/core/validation.js#L1-L7>
 - Uso do `.test()`: <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/assets/js/core/validation.js#L140-L143>
-- `pattern` no HTML: <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/investimento-form.html#L93>
+- Regra do ativo por tipo (ticker x nome livre): <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/assets/js/pages/investimento-form.js#L21-L49> e <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/assets/js/pages/investimento-form.js#L65-L77>
+- `pattern` no HTML: <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/investimento-form.html#L94>
 
 **ID 13** — select, radio e checkbox chegando ao objeto gravado
 
-- Select: <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/gasto-form.html#L117-L123>
-- Radio: <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/gasto-form.html#L132-L166>
-- Checkbox: <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/gasto-form.html#L170-L174>
+- Select: <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/gasto-form.html#L118-L124>
+- Radio: <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/gasto-form.html#L133-L167>
+- Checkbox: <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/gasto-form.html#L171-L175>
 - Valores no objeto do `POST`: <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/assets/js/pages/gasto-form.js#L56-L65>
 
 **ID 14** — leitura e escrita no Web Storage
@@ -39,14 +40,14 @@ Base dos links: `https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/`
 
 **ID 17** — README com checklist e instruções
 
-- Link do site no ar: <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/README.md#L85-L91>
-- Instruções de execução: <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/README.md#L93-L146>
-- Checklist: <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/README.md#L148-L164>
+- Link do site no ar: <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/README.md#L85-L90>
+- Instruções de execução: <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/README.md#L93-L149>
+- Checklist: <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/README.md#L152-L167>
 
 **ID 18** — organização modular
 
 - Pastas `core`, `services`, `ui`, `pages`: <https://github.com/Lucas-Vieira08/finance-book/tree/entrega-3/assets/js>
-- Descrição no README: <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/README.md#L181-L194>
+- Descrição no README: <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/README.md#L185-L198>
 
 ## RA4 — Bibliotecas JavaScript
 
@@ -59,7 +60,7 @@ Base dos links: `https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/`
 **ID 21** — plugin jQuery Mask
 
 - Configuração: <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/assets/js/ui/masks.js#L1-L15>
-- Campo com `data-mask` e script do plugin: <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/gasto-form.html#L110>, <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/gasto-form.html#L204-L205>
+- Campo com `data-mask` e script do plugin: <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/gasto-form.html#L111>, <https://github.com/Lucas-Vieira08/finance-book/blob/entrega-3/gasto-form.html#L205-L206>
 
 ## RA5 — Requisições assíncronas
 
