@@ -7,6 +7,13 @@
     "doc": "docs"
   },
   "scripts": {
+    "start": "json-server --watch db.json --port 3000 --host 127.0.0.1 --static .",
+    "api": "json-server --watch db.json --port 3000 --host 127.0.0.1",
+    "lint:js": "eslint \"assets/js/**/*.js\"",
+    "lint:css": "stylelint \"assets/css/**/*.css\"",
+    "lint": "npm run lint:js && npm run lint:css",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
@@ -16,7 +23,7 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "bugs": {
     "url": "https://github.com/Lucas-Vieira08/finance-book/issues"
   },
@@ -24,9 +31,17 @@
   "dependencies": {
     "bootstrap": "^5.3.8",
     "jquery": "^4.0.0",
+    "jquery-mask-plugin": "^1.14.16",
+    "json-server": "^0.17.4",
     "uuid": "^14.0.2"
   },
   "devDependencies": {
-    "gh-pages": "^6.3.0"
+    "@eslint/js": "10.0.1",
+    "eslint": "10.16.0",
+    "gh-pages": "^6.3.0",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
+    "stylelint": "18.2.0",
+    "stylelint-config-standard": "41.1.0"
   }
 }

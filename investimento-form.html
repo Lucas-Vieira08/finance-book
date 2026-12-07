@@ -1,20 +1,20 @@
 <!doctype html>
 <html lang="pt-BR">
   <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Cadastro e edição de investimentos no FinanceBook.">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Cadastro e edição de investimentos no FinanceBook." />
     <title>Investimento — FinanceBook</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css">
-    <link rel="stylesheet" href="assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="assets/css/tokens.css">
-    <link rel="stylesheet" href="assets/css/base.css">
-    <link rel="stylesheet" href="assets/css/layout.css">
-    <link rel="stylesheet" href="assets/css/components.css">
-    <link rel="stylesheet" href="assets/css/pages.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css" />
+    <link rel="stylesheet" href="assets/vendor/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="assets/css/tokens.css" />
+    <link rel="stylesheet" href="assets/css/base.css" />
+    <link rel="stylesheet" href="assets/css/layout.css" />
+    <link rel="stylesheet" href="assets/css/components.css" />
+    <link rel="stylesheet" href="assets/css/pages.css" />
   </head>
   <body>
     <a class="fb-skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -78,11 +78,23 @@
             <h2 id="investimento-form-title" class="fb-card-title">Dados do investimento</h2>
             <p class="fb-card-subtitle">Informe os dados do ativo que deseja registrar.</p>
 
-            <form>
+            <div id="investimento-feedback" class="fb-alert fb-alert--info d-none mb-3" role="alert" aria-live="polite"></div>
+
+            <form id="investimento-form" novalidate>
               <div class="row g-3">
                 <div class="col-12 col-md-6">
                   <label class="form-label" for="investimento-ativo">Ativo</label>
-                  <input class="form-control" id="investimento-ativo" name="ativo" type="text" placeholder="Ex.: PETR4" autocomplete="off" required>
+                  <input
+                    class="form-control fb-ticker"
+                    id="investimento-ativo"
+                    name="ativo"
+                    type="text"
+                    maxlength="6"
+                    pattern="[A-Z]{4}[0-9]{1,2}"
+                    placeholder="Ex.: PETR4"
+                    autocomplete="off"
+                    required
+                  />
                 </div>
 
                 <div class="col-12 col-md-6">
@@ -98,25 +110,47 @@
 
                 <div class="col-12 col-md-6">
                   <label class="form-label" for="investimento-quantidade">Quantidade</label>
-                  <input class="form-control" id="investimento-quantidade" name="quantidade" type="number" min="0" step="1" inputmode="numeric" required>
+                  <input
+                    class="form-control"
+                    id="investimento-quantidade"
+                    name="quantidade"
+                    type="text"
+                    inputmode="numeric"
+                    placeholder="0"
+                    autocomplete="off"
+                    data-mask="quantity"
+                    required
+                  />
                 </div>
 
                 <div class="col-12 col-md-6">
                   <label class="form-label" for="investimento-valor">Valor investido (R$)</label>
-                  <input class="form-control" id="investimento-valor" name="valor" type="number" min="0" step="0.01" inputmode="decimal" required>
+                  <input
+                    class="form-control"
+                    id="investimento-valor"
+                    name="valor"
+                    type="text"
+                    inputmode="decimal"
+                    placeholder="0,00"
+                    autocomplete="off"
+                    data-mask="currency"
+                    required
+                  />
                 </div>
 
                 <div class="col-12 col-md-6">
                   <label class="form-label" for="investimento-data">Data</label>
-                  <input class="form-control" id="investimento-data" name="data" type="date" required>
+                  <input class="form-control" id="investimento-data" name="data" type="date" required />
                 </div>
               </div>
 
               <div class="fb-form-actions">
-                <button class="btn btn-primary" type="button">Salvar investimento</button>
+                <button class="btn btn-primary" type="submit">Salvar investimento</button>
                 <a class="btn btn-outline-secondary" href="investimentos.html">Cancelar</a>
               </div>
-              <p class="fb-form-note">Interface visual: o investimento será processado após a implementação funcional.</p>
+              <p class="fb-form-note">
+                Os dados são enviados para a API local. As cotações podem ser consultadas na página de investimentos.
+              </p>
             </form>
           </div>
         </section>
@@ -137,5 +171,9 @@
         </div>
       </div>
     </footer>
+
+    <script src="assets/vendor/jquery/jquery.min.js"></script>
+    <script src="assets/vendor/jquery-mask/jquery.mask.min.js"></script>
+    <script type="module" src="assets/js/pages/investimento-form.js"></script>
   </body>
 </html>

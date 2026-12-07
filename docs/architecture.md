@@ -1,12 +1,33 @@
 # 🛠️ Especificação Técnica (Tech Spec) - FinanceBook
 
-Este documento descreve a estrutura de dados prevista e as principais tecnologias do projeto **FinanceBook — Livro Financeiro**.
+Este documento descreve a arquitetura implementada na **Entrega 3** do projeto **FinanceBook — Livro Financeiro**.
 
-## 1. Modelo de Dados (Diagrama ER)
+## 1. Visão Geral da Arquitetura
 
-> **Planejamento:** o modelo de dados abaixo está previsto para a etapa final/funcional. Não há persistência de dados implementada na Entrega 2.
+O FinanceBook é uma aplicação web multipágina estática, executada localmente com suporte de uma API fake:
 
-Abaixo está o Diagrama Entidade-Relacionamento (DER) que representa a estrutura prevista do FinanceBook.
+```text
+Navegador
+   │
+   ├── HTML + Bootstrap + CSS puro
+   ├── Módulos JavaScript (ES Modules)
+   │      ├── sessionStorage → sessão simulada
+   │      └── fetch → JSON Server (API fake)
+   └── fetch → brapi.dev (cotações)
+```
+
+- O **JSON Server 0.17.4** serve os arquivos estáticos na porta `3000` e expõe os endpoints da API fake a partir de `db.json`. Os scripts usam `--host 127.0.0.1`, restringindo a execução ao loopback.
+- As páginas internas usam uma sessão simulada armazenada em `sessionStorage`.
+- Os registros são persistidos em `db.json` pelo JSON Server.
+- As cotações são obtidas diretamente da **brapi.dev** no navegador e não são persistidas.
+
+A aplicação não possui backend próprio, autenticação real ou controle de acesso no servidor.
+
+---
+
+## 2. Modelo de Dados (Diagrama ER)
+
+O modelo abaixo está implementado em `db.json`.
 
 ```mermaid
 erDiagram
@@ -25,11 +46,13 @@ erDiagram
 
         string senha "Senha de acesso"
 
+        string criadoEm "Data de criação"
+
     }
 
     GASTO {
 
-        string id PK "Identificador único do gasto"
+        int id PK "Identificador único do gasto"
 
         string usuarioId FK "Referência ao usuário"
 
@@ -41,15 +64,21 @@ erDiagram
 
         string data "Data do gasto"
 
+        string formaPagamento "Forma de pagamento"
+
+        boolean recorrente "Indica recorrência"
+
+        string criadoEm "Data de criação"
+
     }
 
     INVESTIMENTO {
 
-        string id PK "Identificador único do investimento"
+        int id PK "Identificador único do investimento"
 
         string usuarioId FK "Referência ao usuário"
 
-        string ativo "Nome ou código do ativo"
+        string ativo "Código do ativo"
 
         string tipo "Tipo de investimento"
 
@@ -59,58 +88,80 @@ erDiagram
 
         string data "Data do investimento"
 
+        string criadoEm "Data de criação"
+
     }
 ```
 
-No modelo previsto, o **Usuário** possui seus registros de **Gastos** e **Investimentos**. Cada registro é vinculado ao usuário por meio do campo `usuarioId`.
+No modelo implementado, o **Usuário** possui seus registros de **Gastos** e **Investimentos**. Cada registro é vinculado ao usuário por meio do campo `usuarioId`.
 
-As informações de cotação dos ativos **não serão armazenadas no banco de dados**. Esses dados serão obtidos diretamente por meio da **API pública brapi.dev** quando o usuário realizar uma consulta.
+As informações de cotação dos ativos **não são armazenadas no banco de dados**. Esses dados são obtidos diretamente por meio da **API pública brapi.dev** quando o usuário realiza uma consulta.
 
 ---
 
-## 2. Dicionário de Dados
-
-As estruturas descritas nesta seção estão previstas para a etapa final/funcional e não estão implementadas na Entrega 2.
+## 3. Dicionário de Dados
 
 ### Usuário
 
-Responsável por armazenar os dados básicos do usuário.
-
-- `id`: identificador único do usuário.
+- `id`: identificador único do usuário. Novos usuários recebem um UUID gerado no navegador.
 - `nome`: nome do usuário.
-- `email`: endereço de e-mail utilizado para identificação.
-- `senha`: senha utilizada para autenticação.
+- `email`: endereço de e-mail normalizado para letras minúsculas.
+- `senha`: senha utilizada na autenticação simulada.
+- `criadoEm`: data de criação em formato ISO 8601.
 
 ### Gasto
 
-Responsável pelo registro das despesas do usuário.
-
-- `id`: identificador único do gasto.
+- `id`: identificador único do gasto, gerado pelo JSON Server.
 - `usuarioId`: referência ao usuário responsável pelo registro.
 - `descricao`: descrição do gasto. Exemplo: **"Supermercado"**.
-- `valor`: valor monetário do gasto.
-- `categoria`: categoria do gasto. Exemplos: **alimentação, transporte, moradia e lazer**.
-- `data`: data em que o gasto foi realizado.
+- `valor`: valor monetário do gasto, armazenado como número.
+- `categoria`: categoria do gasto (`alimentacao`, `transporte`, `moradia` ou `lazer`).
+- `data`: data em que o gasto foi realizado, no formato `YYYY-MM-DD`.
+- `formaPagamento`: forma de pagamento (`pix`, `credito`, `debito` ou `dinheiro`).
+- `recorrente`: indica se o gasto é recorrente.
+- `criadoEm`: data de criação em formato ISO 8601.
 
 ### Investimento
 
-Responsável pelo registro dos investimentos do usuário.
-
-- `id`: identificador único do investimento.
+- `id`: identificador único do investimento, gerado pelo JSON Server.
 - `usuarioId`: referência ao usuário responsável pelo registro.
-- `ativo`: nome ou código do ativo. Exemplos: **PETR4, VALE3 ou BTC**.
-- `tipo`: tipo de investimento. Exemplos: **ações, renda fixa, fundos ou criptomoedas**.
-- `quantidade`: quantidade de ativos.
-- `valor`: valor investido na operação.
-- `data`: data em que o investimento foi realizado.
+- `ativo`: para ações e fundos, o ticker da B3 (formato `PETR4` ou `HGLG11`; exemplos de cotação sem token: **PETR4, MGLU3, VALE3 ou ITUB4**). Para renda fixa e criptomoedas, o nome livre do ativo (ex.: "Bitcoin", "Tesouro Selic 2029").
+- `tipo`: tipo de investimento (`acoes`, `renda-fixa`, `fundos` ou `criptomoedas`).
+- `quantidade`: quantidade de ativos, armazenada como número.
+- `valor`: valor investido na operação, armazenado como número.
+- `data`: data em que o investimento foi realizado, no formato `YYYY-MM-DD`.
+- `criadoEm`: data de criação em formato ISO 8601.
 
 ---
 
-## 3. API Pública
+## 4. API Fake Local
 
-O FinanceBook prevê a utilização da **brapi.dev** como API pública para consulta de cotações de ativos.
+A persistência é feita pelo **JSON Server 0.17.4**, configurado no `package.json`:
 
-A API será utilizada como fonte externa de informação para complementar os dados dos investimentos cadastrados pelo usuário. Essa integração está prevista para a etapa funcional e **não está implementada nesta entrega**.
+```json
+"start": "json-server --watch db.json --port 3000 --host 127.0.0.1 --static ."
+```
+
+Endpoints utilizados:
+
+| Método | Endpoint                       | Uso                                      |
+| ------ | ------------------------------ | ---------------------------------------- |
+| `GET`  | `/usuarios?email=...`          | Login e verificação de e-mail duplicado. |
+| `POST` | `/usuarios`                    | Cadastro de usuário.                     |
+| `GET`  | `/gastos?usuarioId=...`        | Listagem e filtros de gastos.            |
+| `POST` | `/gastos`                      | Criação de gasto.                        |
+| `GET`  | `/investimentos?usuarioId=...` | Listagem da carteira.                    |
+| `POST` | `/investimentos`               | Criação de investimento.                 |
+
+Os filtros de gastos usam os parâmetros `categoria`, `data_gte` e `data_lte`, além de `_sort=data` e `_order=desc`.
+
+O módulo `assets/js/core/api.js` centraliza as requisições, monta query strings e converte erros de rede ou HTTP em mensagens para a interface.
+
+---
+
+## 5. API Pública de Cotações
+
+A aplicação utiliza a **brapi.dev** como fonte externa de cotações.
 
 ### Endpoint
 
@@ -127,49 +178,109 @@ https://brapi.dev/api/v2/stocks/quote?symbols=PETR4
 ### Fluxo
 
 ```text
-Investimento cadastrado
+Usuário informa o ticker
         ↓
-Identificação do ativo
+Validação do formato
         ↓
 Requisição assíncrona para a brapi.dev
         ↓
 Recebimento da cotação atual
         ↓
-Exibição na aplicação
+Exibição de ativo, nome, preço e variação
 ```
 
-Entre os dados retornados pela API, o sistema poderá utilizar:
+Entre os dados retornados pela API, a aplicação utiliza:
 
 - Código do ativo;
 - Nome do ativo;
 - Cotação atual;
 - Variação percentual.
 
-A cotação obtida pela API **não será armazenada como um registro permanente no banco de dados**.
+A cotação obtida pela API **não é armazenada como registro permanente no banco de dados**.
 
-Caso a API esteja indisponível ou ocorra um erro na consulta, o sistema deverá informar o usuário sem comprometer os dados dos investimentos já cadastrados.
+Caso a API esteja indisponível, o ativo não seja encontrado ou ocorra um erro na consulta, o sistema informa o usuário sem comprometer os dados dos investimentos já cadastrados.
 
-Como o projeto possui foco no desenvolvimento front-end, não serão expostos tokens ou outras credenciais diretamente no código da aplicação.
-
-**API:** brapi.dev  
-**Endpoint:** `/api/v2/stocks/quote?symbols={ATIVO}`
+A integração não utiliza token para os ativos de teste. A conta de demonstração é pública e fica registrada em `db.json` e no README; não há token ou segredo privado no código.
 
 ---
 
-## 4. Tecnologias
+## 6. Organização do JavaScript
+
+O código funcional utiliza **ES Modules nativos**, sem bundler ou framework SPA.
+
+```text
+assets/js/
+├── core/
+│   ├── config.js       # URL da API, chaves de storage e redirecionamentos permitidos
+│   ├── api.js          # cliente fetch para o JSON Server
+│   ├── format.js       # moeda, quantidade, data e normalização de ticker
+│   ├── session.js      # sessão simulada e proteção de páginas
+│   ├── storage.js      # filtros de gastos e último ticker
+│   └── validation.js   # regras, regex e validação customizada de formulários
+├── services/
+│   ├── auth.js         # login e cadastro
+│   ├── gastos.js       # listagem e criação de gastos
+│   ├── investimentos.js# listagem e criação de investimentos
+│   └── quotes.js       # integração com a brapi.dev
+├── ui/
+│   ├── feedback.js     # alertas, estados de carregamento e botões
+│   ├── masks.js        # jQuery Mask Plugin
+│   ├── table-search.js # busca instantânea das tabelas com jQuery
+│   └── tables.js       # renderização de tabelas com jQuery
+└── pages/
+    ├── login.js
+    ├── cadastro.js
+    ├── dashboard.js
+    ├── gastos.js
+    ├── gasto-form.js
+    ├── investimentos.js
+    └── investimento-form.js
+```
+
+Cada página HTML carrega apenas o módulo de entrada correspondente com `type="module"`.
+
+### jQuery e plugin
+
+- **jQuery 4.0.0** é utilizado para seleção de elementos, manipulação do DOM, eventos e renderização das tabelas.
+- A busca instantânea das tabelas de gastos e investimentos usa jQuery em `assets/js/ui/table-search.js`.
+- **jQuery Mask Plugin 1.14.16** aplica máscaras de moeda e quantidade nos formulários.
+- As bibliotecas são servidas localmente em `assets/vendor/jquery/` e `assets/vendor/jquery-mask/`.
+
+### Validação
+
+A validação é customizada e reutilizável:
+
+- atributos HTML nativos (`required`, `type`, `pattern`, `min`, `maxlength`);
+- validação via `ValidityState`;
+- expressões regulares para nome, e-mail, senha, descrição e ticker;
+- mensagens por campo em elementos `.fb-field-error`;
+- validação de valor monetário, quantidade e confirmação de senha.
+
+A biblioteca `jquery-validation` não é utilizada.
+
+### Sessão e Web Storage
+
+- `sessionStorage`: armazena a sessão simulada (`financebook.session`).
+- `localStorage`: armazena os filtros de gastos (`financebook.gastoFilters`) e o último ticker consultado (`financebook.lastTicker`).
+- Páginas internas redirecionam para `login.html` quando não há sessão.
+- O redirecionamento pós-login aceita apenas destinos permitidos.
+
+---
+
+## 7. Tecnologias
 
 - **HTML5**
 - **CSS puro (CSS3)**
 - **Bootstrap 5.3.8**
-- **JavaScript ES6+** — lógica da aplicação prevista para a etapa final/funcional.
-- **jQuery** — instalado como dependência, mas ainda não utilizado; uso previsto para a etapa funcional (manipulação do DOM e interatividade).
-- **JSON Server** — previsto para a etapa final/funcional (persistência de dados).
+- **JavaScript ES6+** com ES Modules
+- **jQuery 4.0.0**
+- **jQuery Mask Plugin 1.14.16**
+- **JSON Server 0.17.4**
+- **brapi.dev**
 - **Node.js**
 - **NPM**
 - **Git**
 - **GitHub**
-
-A lógica JavaScript da aplicação e a persistência dos dados serão desenvolvidas na etapa final/funcional. Nesta entrega, a aplicação contempla a estrutura visual e responsiva.
 
 ### Arquitetura CSS
 
@@ -180,3 +291,14 @@ O projeto utiliza **CSS puro**, organizado nos seguintes arquivos:
 - `assets/css/layout.css`: estrutura e layout responsivo com Flexbox e Grid.
 - `assets/css/components.css`: componentes reutilizáveis da interface.
 - `assets/css/pages.css`: estilos específicos das páginas.
+
+---
+
+## 8. Limitações Conhecidas
+
+- A autenticação é simulada no cliente; não há sessão segura no servidor.
+- As senhas são armazenadas em texto no `db.json` porque o projeto é acadêmico e não utiliza backend.
+- O JSON Server não aplica autorização por usuário; o isolamento é feito pelas consultas da aplicação.
+- O JSON Server serve a raiz do projeto (incluindo `db.json` e o código-fonte) e não aplica controle de acesso aos arquivos estáticos. Por isso, os scripts são vinculados a `127.0.0.1` e não devem ser expostos na rede.
+- Edição e exclusão de gastos e investimentos não fazem parte desta entrega.
+- A aplicação depende de execução local e da disponibilidade da brapi.dev para cotações; a publicação no GitHub Pages não fornece a API fake.

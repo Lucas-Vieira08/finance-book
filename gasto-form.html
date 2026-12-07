@@ -1,20 +1,20 @@
 <!doctype html>
 <html lang="pt-BR">
   <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Cadastro e edição de gastos no FinanceBook.">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Cadastro e edição de gastos no FinanceBook." />
     <title>Gasto — FinanceBook</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css">
-    <link rel="stylesheet" href="assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="assets/css/tokens.css">
-    <link rel="stylesheet" href="assets/css/base.css">
-    <link rel="stylesheet" href="assets/css/layout.css">
-    <link rel="stylesheet" href="assets/css/components.css">
-    <link rel="stylesheet" href="assets/css/pages.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css" />
+    <link rel="stylesheet" href="assets/vendor/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="assets/css/tokens.css" />
+    <link rel="stylesheet" href="assets/css/base.css" />
+    <link rel="stylesheet" href="assets/css/layout.css" />
+    <link rel="stylesheet" href="assets/css/components.css" />
+    <link rel="stylesheet" href="assets/css/pages.css" />
   </head>
   <body>
     <a class="fb-skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -78,16 +78,38 @@
             <h2 id="gasto-form-title" class="fb-card-title">Dados do gasto</h2>
             <p class="fb-card-subtitle">Informe os dados da despesa que deseja registrar.</p>
 
-            <form>
+            <div id="gasto-feedback" class="fb-alert fb-alert--info d-none mb-3" role="alert" aria-live="polite"></div>
+
+            <form id="gasto-form" novalidate>
               <div class="row g-3">
                 <div class="col-12">
                   <label class="form-label" for="gasto-descricao">Descrição</label>
-                  <input class="form-control" id="gasto-descricao" name="descricao" type="text" placeholder="Ex.: Supermercado" required>
+                  <input
+                    class="form-control"
+                    id="gasto-descricao"
+                    name="descricao"
+                    type="text"
+                    minlength="3"
+                    maxlength="80"
+                    placeholder="Ex.: Supermercado"
+                    autocomplete="off"
+                    required
+                  />
                 </div>
 
                 <div class="col-12 col-md-6">
                   <label class="form-label" for="gasto-valor">Valor (R$)</label>
-                  <input class="form-control" id="gasto-valor" name="valor" type="number" min="0" step="0.01" inputmode="decimal" required>
+                  <input
+                    class="form-control"
+                    id="gasto-valor"
+                    name="valor"
+                    type="text"
+                    inputmode="decimal"
+                    placeholder="0,00"
+                    autocomplete="off"
+                    data-mask="currency"
+                    required
+                  />
                 </div>
 
                 <div class="col-12 col-md-6">
@@ -103,15 +125,61 @@
 
                 <div class="col-12 col-md-6">
                   <label class="form-label" for="gasto-data">Data</label>
-                  <input class="form-control" id="gasto-data" name="data" type="date" required>
+                  <input class="form-control" id="gasto-data" name="data" type="date" required />
+                </div>
+
+                <div class="col-12">
+                  <fieldset class="fb-choice-group">
+                    <legend class="form-label">Forma de pagamento</legend>
+                    <div class="fb-choice-options">
+                      <div class="form-check">
+                        <input class="form-check-input" id="pagamento-pix" name="formaPagamento" type="radio" value="pix" required />
+                        <label class="form-check-label" for="pagamento-pix">Pix</label>
+                      </div>
+                      <div class="form-check">
+                        <input
+                          class="form-check-input"
+                          id="pagamento-credito"
+                          name="formaPagamento"
+                          type="radio"
+                          value="credito"
+                          required
+                        />
+                        <label class="form-check-label" for="pagamento-credito">Cartão de crédito</label>
+                      </div>
+                      <div class="form-check">
+                        <input class="form-check-input" id="pagamento-debito" name="formaPagamento" type="radio" value="debito" required />
+                        <label class="form-check-label" for="pagamento-debito">Cartão de débito</label>
+                      </div>
+                      <div class="form-check">
+                        <input
+                          class="form-check-input"
+                          id="pagamento-dinheiro"
+                          name="formaPagamento"
+                          type="radio"
+                          value="dinheiro"
+                          required
+                        />
+                        <label class="form-check-label" for="pagamento-dinheiro">Dinheiro</label>
+                      </div>
+                    </div>
+                  </fieldset>
+                </div>
+
+                <div class="col-12">
+                  <div class="form-check fb-choice-group">
+                    <input class="form-check-input" id="gasto-recorrente" name="recorrente" type="checkbox" />
+                    <label class="form-check-label" for="gasto-recorrente">Gasto recorrente</label>
+                    <p class="form-text">Marque se esta despesa se repete mensalmente.</p>
+                  </div>
                 </div>
               </div>
 
               <div class="fb-form-actions">
-                <button class="btn btn-primary" type="button">Salvar gasto</button>
+                <button class="btn btn-primary" type="submit">Salvar gasto</button>
                 <a class="btn btn-outline-secondary" href="gastos.html">Cancelar</a>
               </div>
-              <p class="fb-form-note">Interface visual: o gasto será processado após a implementação funcional.</p>
+              <p class="fb-form-note">Os dados são enviados para a API local. A sessão identifica o usuário do registro.</p>
             </form>
           </div>
         </section>
@@ -132,5 +200,9 @@
         </div>
       </div>
     </footer>
+
+    <script src="assets/vendor/jquery/jquery.min.js"></script>
+    <script src="assets/vendor/jquery-mask/jquery.mask.min.js"></script>
+    <script type="module" src="assets/js/pages/gasto-form.js"></script>
   </body>
 </html>

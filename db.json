@@ -1,0 +1,68 @@
+{
+  "usuarios": [
+    {
+      "id": "1",
+      "nome": "Usuário Demonstração",
+      "email": "demo@financebook.local",
+      "senha": "demo1234",
+      "criadoEm": "2026-01-01T00:00:00.000Z"
+    }
+  ],
+  "gastos": [
+    {
+      "id": 1,
+      "usuarioId": "1",
+      "descricao": "Supermercado",
+      "valor": 245.9,
+      "categoria": "alimentacao",
+      "data": "2026-11-20",
+      "formaPagamento": "pix",
+      "recorrente": false,
+      "criadoEm": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "usuarioId": "1",
+      "descricao": "Combustível",
+      "valor": 180,
+      "categoria": "transporte",
+      "data": "2026-11-22",
+      "formaPagamento": "credito",
+      "recorrente": false,
+      "criadoEm": "2026-11-22T12:00:00.000Z"
+    },
+    {
+      "id": 3,
+      "usuarioId": "1",
+      "descricao": "Aluguel",
+      "valor": 1200,
+      "categoria": "moradia",
+      "data": "2026-11-05",
+      "formaPagamento": "debito",
+      "recorrente": true,
+      "criadoEm": "2026-11-05T12:00:00.000Z"
+    }
+  ],
+  "investimentos": [
+    {
+      "id": 1,
+      "usuarioId": "1",
+      "ativo": "PETR4",
+      "tipo": "acoes",
+      "quantidade": 100,
+      "valor": 4214,
+      "data": "2026-10-15",
+      "criadoEm": "2026-10-15T12:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "usuarioId": "1",
+      "ativo": "VALE3",
+      "tipo": "acoes",
+      "quantidade": 50,
+      "valor": 3050,
+      "data": "2026-10-20",
+      "criadoEm": "2026-10-20T12:00:00.000Z"
+    }
+  ]
+}

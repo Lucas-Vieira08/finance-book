@@ -1,20 +1,20 @@
 <!doctype html>
 <html lang="pt-BR">
   <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Dashboard do FinanceBook com o resumo de gastos e investimentos.">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Dashboard do FinanceBook com o resumo de gastos e investimentos." />
     <title>Dashboard — FinanceBook</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css">
-    <link rel="stylesheet" href="assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="assets/css/tokens.css">
-    <link rel="stylesheet" href="assets/css/base.css">
-    <link rel="stylesheet" href="assets/css/layout.css">
-    <link rel="stylesheet" href="assets/css/components.css">
-    <link rel="stylesheet" href="assets/css/pages.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css" />
+    <link rel="stylesheet" href="assets/vendor/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="assets/css/tokens.css" />
+    <link rel="stylesheet" href="assets/css/base.css" />
+    <link rel="stylesheet" href="assets/css/layout.css" />
+    <link rel="stylesheet" href="assets/css/components.css" />
+    <link rel="stylesheet" href="assets/css/pages.css" />
   </head>
   <body>
     <a class="fb-skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -71,12 +71,14 @@
           </div>
         </div>
 
+        <div id="dashboard-feedback" class="fb-alert fb-alert--info d-none mb-4" role="alert" aria-live="polite"></div>
+
         <div class="row row-cols-1 row-cols-md-3 g-4">
           <article class="col">
             <div class="fb-card fb-stat-card h-100">
               <div class="fb-card-body">
                 <h2 class="fb-stat-label">Total de gastos</h2>
-                <p class="fb-stat-value">—</p>
+                <p id="stat-total-gastos" class="fb-stat-value">—</p>
                 <p class="fb-stat-note">Soma dos gastos cadastrados.</p>
               </div>
             </div>
@@ -86,7 +88,7 @@
             <div class="fb-card fb-stat-card h-100">
               <div class="fb-card-body">
                 <h2 class="fb-stat-label">Total investido</h2>
-                <p class="fb-stat-value">—</p>
+                <p id="stat-total-investido" class="fb-stat-value">—</p>
                 <p class="fb-stat-note">Soma do valor investido na carteira.</p>
               </div>
             </div>
@@ -96,7 +98,7 @@
             <div class="fb-card fb-stat-card h-100">
               <div class="fb-card-body">
                 <h2 class="fb-stat-label">Ativos cadastrados</h2>
-                <p class="fb-stat-value">—</p>
+                <p id="stat-ativos" class="fb-stat-value">—</p>
                 <p class="fb-stat-note">Quantidade de ativos na carteira.</p>
               </div>
             </div>
@@ -111,7 +113,7 @@
                 <a href="gastos.html">Ver gastos</a>
               </div>
               <div class="fb-card-body">
-                <div class="fb-chart-placeholder">
+                <div id="gastos-categoria-chart" class="fb-chart-placeholder">
                   <div>
                     <div class="fb-chart-donut" aria-hidden="true"></div>
                     <p class="fb-empty-title">Sem dados para exibir</p>
@@ -148,7 +150,7 @@
                     Consultar cotações
                   </a>
                 </div>
-                <p class="fb-form-note">Os totais serão calculados após a implementação funcional.</p>
+                <p class="fb-form-note">Os totais são calculados a partir dos registros da API local.</p>
               </div>
             </div>
           </aside>
@@ -170,5 +172,8 @@
         </div>
       </div>
     </footer>
+
+    <script src="assets/vendor/jquery/jquery.min.js"></script>
+    <script type="module" src="assets/js/pages/dashboard.js"></script>
   </body>
 </html>

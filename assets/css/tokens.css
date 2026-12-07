@@ -34,8 +34,9 @@
   --fb-space-12: 3rem;
   --fb-space-16: 4rem;
 
-  --fb-font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
+  --fb-font-family:
+    "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
   --fb-font-display: clamp(2rem, 4vw, 3rem);
   --fb-font-h1: 2rem;
   --fb-font-h2: 1.5rem;

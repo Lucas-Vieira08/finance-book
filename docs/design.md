@@ -8,14 +8,14 @@
 
 ## 1. Cores
 
-| Token | Valor | Uso |
-|-------|-------|-----|
-| `primary` | `#0F172A` (Navy) | Botões principais, navbar, títulos |
-| `secondary` | `#10B981` (Verde) | Valores positivos, sucesso, variações favoráveis |
-| `error` | `#EF4444` (Vermelho) | Gastos, erros, alertas críticos |
-| `background` | `#F8FAFC` | Fundo das páginas |
-| `surface` | `#FFFFFF` | Cards, containers, modais |
-| `border` | `#E2E8F0` | Bordas, divisores, inputs |
+| Token        | Valor                | Uso                                              |
+| ------------ | -------------------- | ------------------------------------------------ |
+| `primary`    | `#0F172A` (Navy)     | Botões principais, navbar, títulos               |
+| `secondary`  | `#10B981` (Verde)    | Valores positivos, sucesso, variações favoráveis |
+| `error`      | `#EF4444` (Vermelho) | Gastos, erros, alertas críticos                  |
+| `background` | `#F8FAFC`            | Fundo das páginas                                |
+| `surface`    | `#FFFFFF`            | Cards, containers, modais                        |
+| `border`     | `#E2E8F0`            | Bordas, divisores, inputs                        |
 
 **Status (Soft):**
 
@@ -32,14 +32,14 @@
 
 **Fonte:** `Inter` (única família para consistência)
 
-| Estilo | Tamanho | Peso | Uso |
-|--------|---------|------|-----|
-| `display` | `clamp(2rem, 4vw, 3rem)` | 700 | Saldos e valores em destaque |
-| `h1` | `2rem` | 600 | Títulos principais |
-| `h2` | `1.5rem` | 600 | Subtítulos |
-| `body-md` | `0.875rem` | 400 | Corpo de texto e tabelas |
-| `label-sm` | `0.75rem` | 600 | Labels, headers e chips |
-| `numeric-data` | `0.875rem` | 500 | Valores financeiros + `tabular-nums` |
+| Estilo         | Tamanho                  | Peso | Uso                                  |
+| -------------- | ------------------------ | ---- | ------------------------------------ |
+| `display`      | `clamp(2rem, 4vw, 3rem)` | 700  | Saldos e valores em destaque         |
+| `h1`           | `2rem`                   | 600  | Títulos principais                   |
+| `h2`           | `1.5rem`                 | 600  | Subtítulos                           |
+| `body-md`      | `0.875rem`               | 400  | Corpo de texto e tabelas             |
+| `label-sm`     | `0.75rem`                | 600  | Labels, headers e chips              |
+| `numeric-data` | `0.875rem`               | 500  | Valores financeiros + `tabular-nums` |
 
 ---
 
@@ -47,12 +47,12 @@
 
 ### Botões
 
-| Tipo | Cor | Uso |
-|------|-----|-----|
-| Primary | `#0F172A` | Salvar, Novo gasto, Novo investimento |
-| Secondary | `#FFFFFF` + `#E2E8F0` | Cancelar, Voltar |
-| Success | `#10B981` | Confirmações positivas |
-| Danger | `#EF4444` | Excluir e ações irreversíveis |
+| Tipo      | Cor                   | Uso                                   |
+| --------- | --------------------- | ------------------------------------- |
+| Primary   | `#0F172A`             | Salvar, Novo gasto, Novo investimento |
+| Secondary | `#FFFFFF` + `#E2E8F0` | Cancelar, Voltar                      |
+| Success   | `#10B981`             | Confirmações positivas                |
+| Danger    | `#EF4444`             | Excluir e ações irreversíveis         |
 
 ### Cards
 
@@ -68,7 +68,7 @@
 - Borda focus: `1px solid #0F172A`
 - Borda error: `1px solid #EF4444`
 - Label sempre acima
-- Utilizar validação nativa do HTML5
+- Utilizar atributos nativos e `ValidityState` com mensagens customizadas
 
 ### Tabelas
 
@@ -82,7 +82,7 @@
 - Fundo claro + texto escuro
 - Raio: `9999px`
 - Texto: `label-sm`
-- Usados principalmente para categorias e classificações
+- Usados para classificações, como a indicação de gasto recorrente
 
 ### Feedback
 
@@ -90,7 +90,7 @@
 - Erro: operação ou requisição não concluída
 - Alerta: atenção necessária
 - Neutro: informações gerais
-- Utilizar componentes de alerta do Bootstrap
+- Utilizar o componente de alerta do Design System (`.fb-alert`)
 
 ### Filtros
 
@@ -106,9 +106,8 @@
 ### Cotações
 
 - Card com ativo, cotação atual e variação
-- Integração com a API pública `brapi.dev` prevista para a etapa final/funcional
-- Consulta de cotações ainda não implementada nesta entrega
-- Exibir feedback caso a API esteja indisponível
+- Integração com a API pública `brapi.dev` implementada na Entrega 3
+- Exibir feedback de carregamento, sucesso e erro caso a API esteja indisponível
 
 ---
 
