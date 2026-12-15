@@ -142,7 +142,7 @@
 - `max-width: 100%`
 - `height: auto`
 - Preferência por formatos `WebP` ou `AVIF`
-- Utilizar carregamento `lazy` nas imagens abaixo da dobra (a imagem principal da página inicial usa `eager`; a ilustração da seção de recursos usa `lazy`)
+- Utilizar carregamento `lazy` em imagens fora da primeira tela, quando houver (a única imagem do projeto, no topo da página inicial, usa `eager`)
 - Utilizar `srcset` e `sizes` para carregamento adaptativo
 - Imagens devem se adaptar ao espaço disponível
 

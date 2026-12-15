@@ -1,6 +1,6 @@
 # 📋 Checklist de Funcionalidades
 
-Todos os itens foram concluídos. Evidências com arquivo e linhas na seção seguinte.
+Todos os itens foram concluídos, exceto o ID 10 (cumprido em parte) e o ID 07 (não aplicável). Evidências com arquivo e linhas na seção seguinte.
 
 ## RA1 — Utilizar Frameworks CSS para estilização de elementos HTML e criação de layouts responsivos
 
@@ -13,7 +13,7 @@ Todos os itens foram concluídos. Evidências com arquivo e linhas na seção se
 - **ID 07 — Não aplicável** — Utiliza Sass/SCSS com variáveis, mixins e funções. _(O projeto utiliza CSS puro, sem Sass.)_
 - [x] **ID 08** — Aplica tipografia responsiva ou fluida. _(`clamp()` em `tokens.css`.)_
 - [x] **ID 09** — Utiliza técnicas de responsividade de imagens com CSS. _(`max-width`, `object-fit` e `aspect-ratio`.)_
-- [x] **ID 10** — Otimiza imagens utilizando formatos modernos e carregamento adaptativo. _(WebP, `srcset`/`sizes` e `loading="lazy"`.)_
+- [ ] **ID 10** — Otimiza imagens utilizando formatos modernos e carregamento adaptativo. _(Parcial: WebP e `srcset`/`sizes` na imagem principal; sem `loading="lazy"`, pois não há imagem fora da primeira tela.)_
 
 ## RA2 — Realizar tratamento de formulários e aplicar validações customizadas no lado cliente
 
@@ -96,8 +96,8 @@ Todos os itens foram concluídos. Evidências com arquivo e linhas na seção se
 
 #### ID 10 — Formatos modernos e carregamento adaptativo
 
-- **Arquivo e linhas:** `index.html:83-98` (imagem principal); `index.html:220-236` (imagem com carregamento tardio).
-- **Evidência:** imagens WebP com `srcset` e `sizes`, `width` e `height` explícitos. A imagem principal usa `loading="eager"`, por estar no topo da página; a ilustração da seção de recursos, abaixo da dobra, usa `loading="lazy"` e `decoding="async"`.
+- **Arquivo e linhas:** `index.html:83-98`.
+- **Evidência (parcial):** a imagem principal está em WebP, com `srcset`, `sizes`, `width` e `height` explícitos, e usa `loading="eager"` por estar no topo da página. O item **não foi cumprido por completo**: o projeto tem uma única imagem e nenhuma fica fora da primeira tela, então não há uso de `loading="lazy"`.
 
 ### RA2 — Formulários e validação
 
@@ -135,12 +135,12 @@ Todos os itens foram concluídos. Evidências com arquivo e linhas na seção se
 
 #### ID 17 — README padronizado
 
-- **Arquivo e linhas:** `README.md:88-94`; `README.md:96-153`; `README.md:155-184`.
+- **Arquivo e linhas:** `README.md:98-104`; `README.md:106-163`; `README.md:165-194`.
 - **Evidência:** link do site publicado, instruções de execução com o JSON Server e checklist de funcionalidades.
 
 #### ID 18 — Organização modular
 
-- **Arquivo e linhas:** `docs/architecture.md:209-270`; `README.md:199-211`.
+- **Arquivo e linhas:** `docs/architecture.md:209-270`; `README.md:209-221`.
 - **Evidência:** separação em `core`, `services`, `ui` e `pages`, com um módulo de entrada por página HTML.
 
 #### ID 19 — Linters e formatadores

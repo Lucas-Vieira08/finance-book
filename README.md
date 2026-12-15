@@ -39,6 +39,16 @@ O FinanceBook possui caráter exclusivamente informativo e organizacional. A apl
 
 ---
 
+## 📚 Documentação
+
+- [PRD](/docs/prd.md) — requisitos, histórias de usuário e regras de negócio.
+- [Arquitetura](/docs/architecture.md) — modelo de dados, API fake, integração com a brapi.dev e organização do JavaScript.
+- [Design System](/docs/design.md) — cores, tipografia, componentes e desvios em relação ao protótipo.
+- [Checklist](/docs/checklist.md) — evidências por ID, com arquivo e linhas.
+- [Roteiro de defesa](/docs/roteiro-defesa-teorica.md) — o que mostrar na apresentação e como explicar.
+
+---
+
 ## 🧩 Framework CSS
 
 **Framework:** Bootstrap 5.3.8
@@ -154,7 +164,7 @@ O `db.json` traz a conta de demonstração e alguns gastos e investimentos de ex
 
 ## ✅ Checklist de Funcionalidades
 
-Todos os itens abaixo foram implementados. As evidências, com arquivo e linhas, estão em [docs/checklist.md](/docs/checklist.md).
+Todos os itens abaixo foram implementados, exceto o ID 10, cumprido apenas em parte. As evidências, com arquivo e linhas, estão em [docs/checklist.md](/docs/checklist.md).
 
 - [x] **ID 01** — Protótipo de interfaces adaptáveis para mobile e desktop (Stitch).
 - [x] **ID 02** — Layout responsivo com Bootstrap (Flexbox/Grid).
@@ -165,7 +175,7 @@ Todos os itens abaixo foram implementados. As evidências, com arquivo e linhas,
 - **ID 07** — Não aplicável: o projeto usa CSS puro, sem Sass/SCSS.
 - [x] **ID 08** — Tipografia fluida com `clamp()`.
 - [x] **ID 09** — Imagens responsivas com CSS.
-- [x] **ID 10** — Imagens WebP com `srcset`/`sizes` e `loading="lazy"`.
+- [ ] **ID 10** — Imagens WebP com `srcset`/`sizes` (parcial: não há imagem com `loading="lazy"`).
 - [x] **ID 11** — Validação HTML nativa, com mensagens de erro e de sucesso (`validation.js`, formulários HTML).
 - [x] **ID 12** — Expressões regulares (`patterns` em `validation.js`).
 - [x] **ID 13** — Checkbox, radio e select coletando dados que chegam ao objeto enviado ao `POST`.
