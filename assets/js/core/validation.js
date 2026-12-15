@@ -1,223 +1,310 @@
-export const patterns = {
+// Expressões regulares usadas para validar os campos dos formulários.
+export const padroes = {
+  // Valida um endereço de e-mail básico.
   email: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,
+  // Valida um nome com letras (com acentos), espaços e apóstrofo, de 3 a 80 caracteres.
   nome: /^[A-Za-zÀ-ÖØ-öø-ÿ' ]{3,80}$/,
+  // Valida uma descrição alfanumérica simples de 3 a 80 caracteres.
   descricao: /^[A-Za-zÀ-ÖØ-öø-ÿ0-9 .,'-]{3,80}$/,
+  // Valida um ticker no formato de 4 letras maiúsculas seguidas de 1 ou 2 números.
   ticker: /^[A-Z]{4}[0-9]{1,2}$/,
+  // Valida uma senha com pelo menos 8 caracteres, contendo letras e números.
   senha: /^(?=.*[A-Za-z])(?=.*\d).{8,}$/
 };
 
-const messages = {
-  required: 'Este campo é obrigatório.',
-  type: 'Informe um valor válido.',
-  pattern: 'O valor informado não segue o formato esperado.',
-  minLength: 'O valor informado é muito curto.',
-  range: 'O valor informado está abaixo do mínimo permitido.'
+// Mensagens padrão exibidas quando uma regra de validação falha.
+const mensagens = {
+  // Mensagem para campo obrigatório vazio.
+  obrigatorio: 'Este campo é obrigatório.',
+  // Mensagem para valor com tipo inválido.
+  tipo: 'Informe um valor válido.',
+  // Mensagem para valor fora do formato esperado.
+  padrao: 'O valor informado não segue o formato esperado.',
+  // Mensagem para valor curto demais.
+  tamanhoMinimo: 'O valor informado é muito curto.',
+  // Mensagem para valor abaixo do mínimo permitido.
+  intervalo: 'O valor informado está abaixo do mínimo permitido.'
 };
 
-function fieldsByName(form, name) {
-  return Array.from(form.querySelectorAll(`[name="${name}"]`));
+// Busca no formulário todos os campos que possuem determinado atributo "name".
+function obterCamposPorNome(formulario, nome) {
+  // Converte a NodeList resultante em array para permitir métodos como find/forEach.
+  return Array.from(formulario.querySelectorAll(`[name="${nome}"]`));
 }
 
-function getContainer(field) {
-  if (field.type === 'radio' || field.type === 'checkbox') {
-    return field.closest('.fb-choice-group') || field.closest('.col-12') || field.parentElement;
+// Encontra o elemento visual (container) onde o erro do campo deve ser exibido.
+function obterContainer(campo) {
+  // Para rádio/checkbox, procura o grupo de opções ou a coluna do campo.
+  if (campo.type === 'radio' || campo.type === 'checkbox') {
+    return campo.closest('.fb-choice-group') || campo.closest('.col-12') || campo.parentElement;
   }
 
-  return field.closest('.col-12') || field.parentElement;
+  // Para os demais campos, usa a coluna do grid ou o elemento pai.
+  return campo.closest('.col-12') || campo.parentElement;
 }
 
-function getErrorElement(container) {
-  let error = container.querySelector('.fb-field-error');
+// Obtém (ou cria) o parágrafo de mensagem de erro dentro de um container.
+function obterElementoErro(container) {
+  // Tenta localizar o elemento de erro já existente.
+  let erro = container.querySelector('.fb-field-error');
 
-  if (!error) {
-    error = document.createElement('p');
-    error.className = 'fb-field-error';
-    container.append(error);
+  // Se não existir, cria um novo parágrafo com a classe de erro.
+  if (!erro) {
+    erro = document.createElement('p');
+    erro.className = 'fb-field-error';
+    // Insere o elemento de erro dentro do container.
+    container.append(erro);
   }
 
-  return error;
+  // Retorna o elemento de erro pronto para receber texto.
+  return erro;
 }
 
-function setError(form, field, message) {
-  const fields = field.type === 'radio' || field.type === 'checkbox' ? fieldsByName(form, field.name) : [field];
-  const container = getContainer(field);
+// Aplica estado de erro visual e mensagem a um campo (ou grupo de campos).
+function definirErro(formulario, campo, mensagem) {
+  // Para rádio/checkbox, considera todos os campos de mesmo nome; para os demais, apenas o campo.
+  const campos = campo.type === 'radio' || campo.type === 'checkbox' ? obterCamposPorNome(formulario, campo.name) : [campo];
+  // Obtém o container visual do campo.
+  const container = obterContainer(campo);
 
+  // Marca o container como inválido (classe usada pelo CSS).
   container.classList.add('is-invalid');
-  fields.forEach((item) => {
+  // Percorre os campos envolvidos marcando-os como inválidos e acessíveis.
+  campos.forEach((item) => {
     item.classList.add('is-invalid');
     item.setAttribute('aria-invalid', 'true');
   });
-  getErrorElement(container).textContent = message;
+  // Escreve a mensagem no elemento de erro do container.
+  obterElementoErro(container).textContent = mensagem;
 }
 
-function clearError(form, field) {
-  const fields = field.type === 'radio' || field.type === 'checkbox' ? fieldsByName(form, field.name) : [field];
-  const container = getContainer(field);
+// Remove o estado de erro e limpa a mensagem de um campo (ou grupo).
+function limparErro(formulario, campo) {
+  // Para rádio/checkbox usa todos os campos do grupo; senão, apenas o campo.
+  const campos = campo.type === 'radio' || campo.type === 'checkbox' ? obterCamposPorNome(formulario, campo.name) : [campo];
+  // Obtém o container do campo.
+  const container = obterContainer(campo);
 
+  // Remove a marcação de inválido do container.
   container.classList.remove('is-invalid');
-  fields.forEach((item) => {
+  // Limpa a marcação e o atributo de acessibilidade de cada campo.
+  campos.forEach((item) => {
     item.classList.remove('is-invalid');
     item.removeAttribute('aria-invalid');
   });
 
-  const error = container.querySelector('.fb-field-error');
+  // Localiza o elemento de mensagem de erro do container.
+  const erro = container.querySelector('.fb-field-error');
 
-  if (error) {
-    error.textContent = '';
+  // Se existir, limpa o texto da mensagem.
+  if (erro) {
+    erro.textContent = '';
   }
 }
 
-function getValue(form, name) {
-  const fields = fieldsByName(form, name);
+// Obtém o valor atual de um campo pelo nome (tratando radio e checkbox).
+function obterValor(formulario, nome) {
+  // Busca todos os campos com o nome informado.
+  const campos = obterCamposPorNome(formulario, nome);
 
-  if (!fields.length) {
+  // Se nenhum campo existir, retorna texto vazio.
+  if (!campos.length) {
     return '';
   }
 
-  const field = fields[0];
+  // Pega o primeiro campo do grupo.
+  const campo = campos[0];
 
-  if (field.type === 'radio') {
-    const checked = fields.find((item) => item.checked);
-    return checked ? checked.value : '';
+  // Para radio, retorna o valor da opção marcada ou vazio se nenhuma estiver marcada.
+  if (campo.type === 'radio') {
+    const marcado = campos.find((item) => item.checked);
+    return marcado ? marcado.value : '';
   }
 
-  if (field.type === 'checkbox') {
-    return field.checked;
+  // Para checkbox, retorna o estado booleano marcado/desmarcado.
+  if (campo.type === 'checkbox') {
+    return campo.checked;
   }
 
-  return field.value.trim();
+  // Para os demais campos, retorna o valor sem espaços nas pontas.
+  return campo.value.trim();
 }
 
-function getNativeMessage(field, rule) {
-  if (!field.validity) {
+// Obtém a mensagem de validação nativa do navegador para um campo, conforme a regra.
+function obterMensagemNativa(campo, regra) {
+  // Se o campo não expõe a API de validação, não há mensagem nativa.
+  if (!campo.validity) {
     return '';
   }
 
-  if (field.validity.valueMissing) {
-    return rule.requiredMessage || messages.required;
+  // Campo obrigatório não preenchido.
+  if (campo.validity.valueMissing) {
+    return regra.mensagemObrigatorio || mensagens.obrigatorio;
   }
 
-  if (field.validity.typeMismatch) {
-    return rule.patternMessage || messages.type;
+  // Tipo de valor inválido (ex.: e-mail inválido).
+  if (campo.validity.typeMismatch) {
+    return regra.mensagemPadrao || mensagens.tipo;
   }
 
-  if (field.validity.patternMismatch) {
-    return rule.patternMessage || messages.pattern;
+  // Valor não corresponde ao padrão (pattern) do HTML.
+  if (campo.validity.patternMismatch) {
+    return regra.mensagemPadrao || mensagens.padrao;
   }
 
-  if (field.validity.tooShort) {
-    return rule.minLengthMessage || messages.minLength;
+  // Valor menor que o tamanho mínimo permitido.
+  if (campo.validity.tooShort) {
+    return regra.mensagemTamanhoMinimo || mensagens.tamanhoMinimo;
   }
 
-  if (field.validity.rangeUnderflow) {
-    return rule.rangeMessage || messages.range;
+  // Valor abaixo do mínimo numérico permitido.
+  if (campo.validity.rangeUnderflow) {
+    return regra.mensagemIntervalo || mensagens.intervalo;
   }
 
+  // Sem erros nativos.
   return '';
 }
 
-export function validateField(form, name, rule) {
-  const fields = fieldsByName(form, name);
+// Valida um único campo com base na regra recebida e atualiza a interface.
+export function validarCampo(formulario, nome, regra) {
+  // Busca os campos com o nome informado.
+  const campos = obterCamposPorNome(formulario, nome);
 
-  if (!fields.length) {
+  // Se o campo não existe no formulário, considera válido.
+  if (!campos.length) {
     return true;
   }
 
-  const field = fields[0];
-  const value = getValue(form, name);
-  const nativeMessage = getNativeMessage(field, rule);
+  // Usa o primeiro campo como referência do grupo.
+  const campo = campos[0];
+  // Obtém o valor atual do campo.
+  const valor = obterValor(formulario, nome);
+  // Obtém a mensagem nativa de validação, se houver.
+  const mensagemNativa = obterMensagemNativa(campo, regra);
 
-  if (nativeMessage) {
-    setError(form, field, nativeMessage);
+  // Se houver mensagem nativa, exibe o erro e considera inválido.
+  if (mensagemNativa) {
+    definirErro(formulario, campo, mensagemNativa);
     return false;
   }
 
-  if (rule.required && (value === '' || value === false)) {
-    setError(form, field, rule.requiredMessage || messages.required);
+  // Verifica regra de obrigatoriedade (vazio ou falso).
+  if (regra.obrigatorio && (valor === '' || valor === false)) {
+    definirErro(formulario, campo, regra.mensagemObrigatorio || mensagens.obrigatorio);
     return false;
   }
 
-  if (rule.pattern && value && !rule.pattern.test(String(value))) {
-    setError(form, field, rule.patternMessage || messages.pattern);
+  // Verifica se o valor (quando presente) corresponde ao padrão regex da regra.
+  if (regra.padrao && valor && !regra.padrao.test(String(valor))) {
+    definirErro(formulario, campo, regra.mensagemPadrao || mensagens.padrao);
     return false;
   }
 
-  if (rule.minLength && String(value).length > 0 && String(value).length < rule.minLength) {
-    setError(form, field, rule.minLengthMessage || messages.minLength);
+  // Verifica o tamanho mínimo do valor, quando houver conteúdo.
+  if (regra.tamanhoMinimo && String(valor).length > 0 && String(valor).length < regra.tamanhoMinimo) {
+    definirErro(formulario, campo, regra.mensagemTamanhoMinimo || mensagens.tamanhoMinimo);
     return false;
   }
 
-  if (rule.matches) {
-    const otherValue = getValue(form, rule.matches);
+  // Verifica se o valor é igual ao de outro campo (ex.: confirmar senha).
+  if (regra.correspondeA) {
+    // Obtém o valor do campo de referência.
+    const outroValor = obterValor(formulario, regra.correspondeA);
 
-    if (value !== otherValue) {
-      setError(form, field, rule.matchesMessage || 'Os valores não coincidem.');
+    // Se forem diferentes, exibe erro de correspondência.
+    if (valor !== outroValor) {
+      definirErro(formulario, campo, regra.mensagemCorrespondencia || 'Os valores não coincidem.');
       return false;
     }
   }
 
-  if (rule.validate) {
-    const customMessage = rule.validate(value, form);
+  // Executa validação personalizada fornecida pela regra.
+  if (regra.validar) {
+    // A função deve retornar texto de erro vazio quando o valor for válido.
+    const mensagemPersonalizada = regra.validar(valor, formulario);
 
-    if (customMessage) {
-      setError(form, field, customMessage);
+    // Se retornou mensagem, exibe o erro e considera inválido.
+    if (mensagemPersonalizada) {
+      definirErro(formulario, campo, mensagemPersonalizada);
       return false;
     }
   }
 
-  clearError(form, field);
+  // Nenhuma regra falhou: limpa o erro e considera o campo válido.
+  limparErro(formulario, campo);
   return true;
 }
 
-export function createFormValidator(form, rules, onSubmit) {
-  const names = Object.keys(rules);
+// Cria e configura toda a validação de um formulário, com eventos e callback de envio.
+export function criarValidadorFormulario(formulario, regras, aoEnviar) {
+  // Lista os nomes dos campos que possuem regras definidas.
+  const nomes = Object.keys(regras);
 
-  const validate = () => {
-    let firstInvalid = null;
+  // Valida todos os campos e foca o primeiro inválido, se houver.
+  const validar = () => {
+    // Armazena o nome do primeiro campo que falhar na validação.
+    let primeiroInvalido = null;
 
-    names.forEach((name) => {
-      if (!validateField(form, name, rules[name]) && !firstInvalid) {
-        firstInvalid = name;
+    // Percorre todos os campos com regras.
+    nomes.forEach((nome) => {
+      // Valida o campo; se falhar e ainda não houver um primeiro inválido, registra-o.
+      if (!validarCampo(formulario, nome, regras[nome]) && !primeiroInvalido) {
+        primeiroInvalido = nome;
       }
     });
 
-    if (firstInvalid) {
-      const field = fieldsByName(form, firstInvalid)[0];
-      field?.focus();
+    // Se algum campo falhou, foca o primeiro inválido para acessibilidade.
+    if (primeiroInvalido) {
+      const campo = obterCamposPorNome(formulario, primeiroInvalido)[0];
+      campo?.focus();
     }
 
-    return !firstInvalid;
+    // Retorna true somente quando nenhum campo está inválido.
+    return !primeiroInvalido;
   };
 
-  const reset = () => {
-    names.forEach((name) => {
-      fieldsByName(form, name).forEach((field) => clearError(form, field));
+  // Limpa os erros de todos os campos validados.
+  const reiniciar = () => {
+    // Para cada campo com regra, limpa o estado e a mensagem de erro.
+    nomes.forEach((nome) => {
+      obterCamposPorNome(formulario, nome).forEach((campo) => limparErro(formulario, campo));
     });
   };
 
-  names.forEach((name) => {
-    fieldsByName(form, name).forEach((field) => {
-      const eventName = field.tagName === 'SELECT' || field.type === 'radio' || field.type === 'checkbox' ? 'change' : 'input';
+  // Configura os eventos de digitação, seleção e perda de foco de cada campo.
+  nomes.forEach((nome) => {
+    // Percorre todos os elementos do campo (incluindo grupos de radio/checkbox).
+    obterCamposPorNome(formulario, nome).forEach((campo) => {
+      // Escolhe o evento adequado: "change" para select/radio/checkbox e "input" para os demais.
+      const nomeEvento = campo.tagName === 'SELECT' || campo.type === 'radio' || campo.type === 'checkbox' ? 'change' : 'input';
 
-      field.addEventListener(eventName, () => {
-        if (field.classList.contains('is-invalid') || field.closest('.is-invalid')) {
-          validateField(form, name, rules[name]);
+      // Revalida durante a digitação/seleção apenas se o campo já estiver marcado como inválido.
+      campo.addEventListener(nomeEvento, () => {
+        if (campo.classList.contains('is-invalid') || campo.closest('.is-invalid')) {
+          validarCampo(formulario, nome, regras[nome]);
         }
       });
 
-      field.addEventListener('blur', () => validateField(form, name, rules[name]));
+      // Valida o campo sempre que ele perde o foco.
+      campo.addEventListener('blur', () => validarCampo(formulario, nome, regras[nome]));
     });
   });
 
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
+  // Intercepta o envio do formulário para validar antes de executar o callback.
+  formulario.addEventListener('submit', (evento) => {
+    // Impede o envio padrão do navegador (recarregar a página).
+    evento.preventDefault();
 
-    if (!validate()) {
+    // Se houver campos inválidos, interrompe o envio.
+    if (!validar()) {
       return;
     }
 
-    onSubmit(new FormData(form), { form, validate, reset });
+    // Chama o callback com os dados do formulário e utilitários do validador.
+    aoEnviar(new FormData(formulario), { formulario, validar, reiniciar });
   });
 
-  return { validate, reset };
+  // Retorna as funções de validar e limpar para uso externo, se necessário.
+  return { validar, reiniciar };
 }

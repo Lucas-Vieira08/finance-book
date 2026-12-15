@@ -1,104 +1,147 @@
-import { CATEGORY_LABELS, INVESTMENT_TYPE_LABELS, PAYMENT_LABELS } from '../core/config.js';
-import { formatCurrency, formatDate, labelFor } from '../core/format.js';
+// Importa os mapas de rótulos e as funções de formatação usadas na renderização das tabelas.
+import { ROTULOS_CATEGORIA, ROTULOS_TIPO_INVESTIMENTO, ROTULOS_PAGAMENTO } from '../core/config.js';
+import { formatarMoeda, formatarData, obterRotulo } from '../core/format.js';
 
-function createEmptyRow(colspan, options) {
+// Cria uma linha de tabela com um bloco de estado vazio/erro (ícone, título, texto e link opcional).
+function criarLinhaVazia(colunas, opcoes) {
+  // Obtém o jQuery global.
   const $ = window.jQuery;
-  const $row = $('<tr>').addClass('fb-empty-row');
-  const $cell = $('<td>').attr('colspan', colspan).addClass('fb-empty-cell');
-  const $empty = $('<div>').addClass('fb-empty');
+  // Cria a linha vazia da tabela.
+  const $linha = $('<tr>').addClass('fb-empty-row');
+  // Cria a célula que ocupa todas as colunas da tabela.
+  const $celula = $('<td>').attr('colspan', colunas).addClass('fb-empty-cell');
+  // Cria o bloco visual de estado vazio.
+  const $vazio = $('<div>').addClass('fb-empty');
 
-  $empty.append(
+  // Adiciona o ícone do estado vazio.
+  $vazio.append(
     $('<span>')
       .addClass('fb-empty-icon')
-      .append($('<i>').addClass(`bi ${options.icon}`).attr('aria-hidden', 'true'))
+      .append($('<i>').addClass(`bi ${opcoes.icone}`).attr('aria-hidden', 'true'))
   );
-  $empty.append($('<p>').addClass('fb-empty-title').text(options.title));
-  $empty.append($('<p>').addClass('fb-empty-text').text(options.text));
+  // Adiciona o título do estado vazio.
+  $vazio.append($('<p>').addClass('fb-empty-title').text(opcoes.titulo));
+  // Adiciona o texto explicativo do estado vazio.
+  $vazio.append($('<p>').addClass('fb-empty-text').text(opcoes.texto));
 
-  if (options.href) {
-    $empty.append($('<a>').addClass('btn btn-primary').attr('href', options.href).text(options.label));
+  // Quando informado, adiciona um botão/link de ação (ex.: cadastrar novo gasto).
+  if (opcoes.endereco) {
+    $vazio.append($('<a>').addClass('btn btn-primary').attr('href', opcoes.endereco).text(opcoes.rotulo));
   }
 
-  $cell.append($empty);
-  $row.append($cell);
-  return $row;
+  // Insere o bloco dentro da célula e a célula dentro da linha.
+  $celula.append($vazio);
+  $linha.append($celula);
+  // Retorna a linha pronta para ser inserida no tbody.
+  return $linha;
 }
 
-function createCell(label, value, className = '') {
+// Cria uma célula de tabela com data-label (usado no layout responsivo) e texto.
+function criarCelula(rotulo, valor, classe = '') {
+  // Obtém o jQuery global.
   const $ = window.jQuery;
-  return $('<td>').attr('data-label', label).addClass(className).text(value);
+  // Cria o td com rótulo, classe opcional e valor textual.
+  return $('<td>').attr('data-label', rotulo).addClass(classe).text(valor);
 }
 
-export function renderTableError($tbody, colspan, title, text) {
-  $tbody.empty().append(
-    createEmptyRow(colspan, {
-      icon: 'bi-exclamation-triangle',
-      title,
-      text
+// Renderiza na tabela uma mensagem de erro de carregamento.
+export function renderizarErroTabela($corpoTabela, colunas, titulo, texto) {
+  // Limpa o corpo da tabela e insere a linha de erro com ícone de alerta.
+  $corpoTabela.empty().append(
+    criarLinhaVazia(colunas, {
+      icone: 'bi-exclamation-triangle',
+      titulo,
+      texto
     })
   );
 }
 
-export function renderGastosRows($tbody, gastos) {
+// Renderiza as linhas da tabela de gastos (ou o estado vazio quando não há registros).
+export function renderizarLinhasGastos($corpoTabela, gastos) {
+  // Obtém o jQuery global.
   const $ = window.jQuery;
-  $tbody.empty();
+  // Limpa o conteúdo atual da tabela.
+  $corpoTabela.empty();
 
+  // Se não houver gastos, insere a linha de estado vazio com link para cadastro.
   if (!gastos.length) {
-    $tbody.append(
-      createEmptyRow(5, {
-        icon: 'bi-receipt',
-        title: 'Nenhum gasto encontrado',
-        text: 'Ajuste os filtros ou registre uma nova despesa.',
-        href: 'gasto-form.html',
-        label: 'Novo gasto'
+    $corpoTabela.append(
+      criarLinhaVazia(5, {
+        icone: 'bi-receipt',
+        titulo: 'Nenhum gasto encontrado',
+        texto: 'Ajuste os filtros ou registre uma nova despesa.',
+        endereco: 'gasto-form.html',
+        rotulo: 'Novo gasto'
       })
     );
     return;
   }
 
+  // Percorre cada gasto retornado pela API.
   gastos.forEach((gasto) => {
-    const $row = $('<tr>');
+    // Cria a linha do gasto.
+    const $linha = $('<tr>');
+    // Cria a célula de descrição com o texto do gasto ou traço.
     const $descricao = $('<td>')
       .attr('data-label', 'Descrição')
       .text(gasto.descricao || '—');
 
+    // Se o gasto for recorrente, adiciona um selo visual ao lado da descrição.
     if (gasto.recorrente) {
       $descricao.append(' ', $('<span>').addClass('fb-chip fb-chip--success').text('Recorrente'));
     }
 
-    $row.append($descricao);
-    $row.append(createCell('Categoria', labelFor(CATEGORY_LABELS, gasto.categoria)));
-    $row.append(createCell('Valor', formatCurrency(gasto.valor), 'fb-numeric'));
-    $row.append(createCell('Data', formatDate(gasto.data)));
-    $row.append(createCell('Pagamento', labelFor(PAYMENT_LABELS, gasto.formaPagamento)));
-    $tbody.append($row);
+    // Adiciona a célula de descrição à linha.
+    $linha.append($descricao);
+    // Adiciona a categoria traduzida para o rótulo exibido na interface.
+    $linha.append(criarCelula('Categoria', obterRotulo(ROTULOS_CATEGORIA, gasto.categoria)));
+    // Adiciona o valor formatado como moeda, alinhado à direita.
+    $linha.append(criarCelula('Valor', formatarMoeda(gasto.valor), 'fb-numeric'));
+    // Adiciona a data formatada no padrão brasileiro.
+    $linha.append(criarCelula('Data', formatarData(gasto.data)));
+    // Adiciona a forma de pagamento traduzida para o rótulo correspondente.
+    $linha.append(criarCelula('Pagamento', obterRotulo(ROTULOS_PAGAMENTO, gasto.formaPagamento)));
+    // Insere a linha montada no corpo da tabela.
+    $corpoTabela.append($linha);
   });
 }
 
-export function renderInvestimentosRows($tbody, investimentos) {
+// Renderiza as linhas da tabela de investimentos (ou o estado vazio quando não há registros).
+export function renderizarLinhasInvestimentos($corpoTabela, investimentos) {
+  // Obtém o jQuery global.
   const $ = window.jQuery;
-  $tbody.empty();
+  // Limpa o conteúdo atual da tabela.
+  $corpoTabela.empty();
 
+  // Se não houver investimentos, insere a linha de estado vazio com link para cadastro.
   if (!investimentos.length) {
-    $tbody.append(
-      createEmptyRow(5, {
-        icon: 'bi-graph-up-arrow',
-        title: 'Nenhum investimento cadastrado',
-        text: 'Adicione o primeiro ativo à sua carteira.',
-        href: 'investimento-form.html',
-        label: 'Novo investimento'
+    $corpoTabela.append(
+      criarLinhaVazia(5, {
+        icone: 'bi-graph-up-arrow',
+        titulo: 'Nenhum investimento cadastrado',
+        texto: 'Adicione o primeiro ativo à sua carteira.',
+        endereco: 'investimento-form.html',
+        rotulo: 'Novo investimento'
       })
     );
     return;
   }
 
+  // Percorre cada investimento retornado pela API.
   investimentos.forEach((investimento) => {
-    const $row = $('<tr>');
-    $row.append(createCell('Ativo', investimento.ativo || '—'));
-    $row.append(createCell('Tipo', labelFor(INVESTMENT_TYPE_LABELS, investimento.tipo)));
-    $row.append(createCell('Quantidade', new Intl.NumberFormat('pt-BR').format(Number(investimento.quantidade) || 0), 'fb-numeric'));
-    $row.append(createCell('Valor investido', formatCurrency(investimento.valor), 'fb-numeric'));
-    $row.append(createCell('Data', formatDate(investimento.data)));
-    $tbody.append($row);
+    // Cria a linha do investimento.
+    const $linha = $('<tr>');
+    // Adiciona a célula com o nome/ticker do ativo.
+    $linha.append(criarCelula('Ativo', investimento.ativo || '—'));
+    // Adiciona o tipo do investimento traduzido para o rótulo exibido.
+    $linha.append(criarCelula('Tipo', obterRotulo(ROTULOS_TIPO_INVESTIMENTO, investimento.tipo)));
+    // Adiciona a quantidade formatada como número inteiro no padrão brasileiro.
+    $linha.append(criarCelula('Quantidade', new Intl.NumberFormat('pt-BR').format(Number(investimento.quantidade) || 0), 'fb-numeric'));
+    // Adiciona o valor investido formatado como moeda.
+    $linha.append(criarCelula('Valor investido', formatarMoeda(investimento.valor), 'fb-numeric'));
+    // Adiciona a data do investimento formatada no padrão brasileiro.
+    $linha.append(criarCelula('Data', formatarData(investimento.data)));
+    // Insere a linha montada no corpo da tabela.
+    $corpoTabela.append($linha);
   });
 }

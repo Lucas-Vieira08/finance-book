@@ -1,62 +1,90 @@
-import { API_BASE_URL } from './config.js';
+// Importa a URL base da API definida na configuração do projeto.
+import { URL_BASE_API } from './config.js';
 
-function buildQuery(params = {}) {
-  const query = new URLSearchParams();
+// Monta a query string (?chave=valor) a partir de um objeto de parâmetros, ignorando valores vazios.
+function montarParametrosUrl(parametros = {}) {
+  // Cria o objeto nativo que serializa parâmetros de URL.
+  const parametrosUrl = new URLSearchParams();
 
-  Object.entries(params).forEach(([key, value]) => {
-    if (value !== '' && value !== null && value !== undefined) {
-      query.set(key, String(value));
+  // Percorre cada par [chave, valor] recebido.
+  Object.entries(parametros).forEach(([chave, valor]) => {
+    // Só adiciona o parâmetro se o valor não for vazio, nulo ou indefinido.
+    if (valor !== '' && valor !== null && valor !== undefined) {
+      // Converte o valor para texto e registra o parâmetro.
+      parametrosUrl.set(chave, String(valor));
     }
   });
 
-  const serialized = query.toString();
-  return serialized ? `?${serialized}` : '';
+  // Serializa os parâmetros em texto no formato chave=valor&...
+  const consultaSerializada = parametrosUrl.toString();
+  // Retorna a query string com "?" ou texto vazio caso não existam parâmetros.
+  return consultaSerializada ? `?${consultaSerializada}` : '';
 }
 
-async function request(path, options = {}) {
-  let response;
+// Executa uma requisição HTTP para a API local e trata conexão, erros e resposta vazia.
+async function requisitar(caminho, opcoes = {}) {
+  // Variável que armazenará a resposta do fetch.
+  let resposta;
 
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
-      ...options,
+    // Faz a requisição concatenando a URL base com o caminho informado.
+    resposta = await fetch(`${URL_BASE_API}${caminho}`, {
+      // Repassa todas as opções recebidas (método, corpo etc.).
+      ...opcoes,
+      // Define os cabeçalhos, garantindo JSON e mantendo cabeçalhos extras do chamador.
       headers: {
         'Content-Type': 'application/json',
-        ...(options.headers || {})
+        ...(opcoes.headers || {})
       }
     });
   } catch {
+    // Lança erro amigável quando a API local não está acessível.
     throw new Error('Não foi possível conectar à API local. Execute "npm start" e tente novamente.');
   }
 
-  if (!response.ok) {
-    let message = `Erro ${response.status} ao acessar a API local.`;
+  // Verifica se o status HTTP indica erro (fora da faixa 200-299).
+  if (!resposta.ok) {
+    // Mensagem padrão de erro usando o código de status retornado.
+    let mensagem = `Erro ${resposta.status} ao acessar a API local.`;
 
     try {
-      const body = await response.json();
-      message = body.message || message;
+      // Tenta ler o corpo JSON da resposta de erro.
+      const corpo = await resposta.json();
+      // Usa a mensagem enviada pela API, se existir.
+      mensagem = corpo.message || mensagem;
     } catch {
-      message = `Erro ${response.status} ao acessar a API local.`;
+      // Se o corpo não for JSON válido, mantém a mensagem padrão.
+      mensagem = `Erro ${resposta.status} ao acessar a API local.`;
     }
 
-    throw new Error(message);
+    // Interrompe o fluxo lançando o erro tratado.
+    throw new Error(mensagem);
   }
 
-  if (response.status === 204) {
+  // Se a API retornou "sem conteúdo", devolve null.
+  if (resposta.status === 204) {
     return null;
   }
 
-  const text = await response.text();
-  return text ? JSON.parse(text) : null;
+  // Lê o corpo da resposta como texto.
+  const texto = await resposta.text();
+  // Converte o texto em JSON quando houver conteúdo; caso contrário, devolve null.
+  return texto ? JSON.parse(texto) : null;
 }
 
-export const api = {
-  get(collection, params) {
-    return request(`/${collection}${buildQuery(params)}`);
+// Objeto público para centralizar as chamadas HTTP usadas pelos serviços.
+export const clienteApi = {
+  // Busca (GET) uma coleção da API, opcionalmente com filtros/parâmetros.
+  buscar(colecao, parametros) {
+    // Requisita "/colecao" acrescido da query string montada.
+    return requisitar(`/${colecao}${montarParametrosUrl(parametros)}`);
   },
-  post(collection, data) {
-    return request(`/${collection}`, {
+  // Cria (POST) um novo registro em uma coleção da API.
+  enviar(colecao, dados) {
+    // Requisita "/colecao" com método POST e corpo convertido para JSON.
+    return requisitar(`/${colecao}`, {
       method: 'POST',
-      body: JSON.stringify(data)
+      body: JSON.stringify(dados)
     });
   }
 };

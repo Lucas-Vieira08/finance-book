@@ -1,53 +1,84 @@
-import { patterns, createFormValidator } from '../core/validation.js';
-import { redirectIfAuthenticated, saveSession } from '../core/session.js';
-import { register } from '../services/auth.js';
-import { hideAlert, setButtonLoading, showAlert } from '../ui/feedback.js';
+// Importa validação, sessão, serviço de autenticação e feedback visual.
+import { padroes, criarValidadorFormulario } from '../core/validation.js';
+import { redirecionarSeAutenticado, salvarSessao } from '../core/session.js';
+import { cadastrar } from '../services/auth.js';
+import { ocultarAlerta, definirCarregamentoBotao, mostrarAlerta } from '../ui/feedback.js';
 
-const form = document.querySelector('#cadastro-form');
+// Seleciona o formulário de cadastro da página.
+const formulario = document.querySelector('#cadastro-form');
 
-if (form && !redirectIfAuthenticated()) {
+// Só executa a lógica se o formulário existir e o usuário ainda não estiver autenticado.
+if (formulario && !redirecionarSeAutenticado()) {
+  // Seleciona a área de mensagens de feedback do cadastro.
   const feedback = document.querySelector('#cadastro-feedback');
-  const submitButton = form.querySelector('button[type="submit"]');
+  // Seleciona o botão de envio do formulário.
+  const botaoEnviar = formulario.querySelector('button[type="submit"]');
 
-  createFormValidator(
-    form,
+  // Configura a validação do formulário e a ação de envio.
+  criarValidadorFormulario(
+    formulario,
+    // Regras de validação de cada campo (nomes iguais aos atributos "name" do HTML).
     {
+      // Regras do campo nome.
       nome: {
-        required: true,
-        pattern: patterns.nome,
-        patternMessage: 'Informe um nome com pelo menos 3 caracteres.'
+        // Campo obrigatório.
+        obrigatorio: true,
+        // Deve respeitar o padrão de nome (letras e espaços, 3 a 80 caracteres).
+        padrao: padroes.nome,
+        // Mensagem exibida quando o padrão falha.
+        mensagemPadrao: 'Informe um nome com pelo menos 3 caracteres.'
       },
+      // Regras do campo e-mail.
       email: {
-        required: true,
-        pattern: patterns.email,
-        patternMessage: 'Informe um e-mail válido.'
+        // Campo obrigatório.
+        obrigatorio: true,
+        // Deve respeitar o padrão de e-mail.
+        padrao: padroes.email,
+        // Mensagem exibida quando o e-mail é inválido.
+        mensagemPadrao: 'Informe um e-mail válido.'
       },
+      // Regras do campo senha.
       senha: {
-        required: true,
-        pattern: patterns.senha,
-        patternMessage: 'Use ao menos 8 caracteres, com letras e números.'
+        // Campo obrigatório.
+        obrigatorio: true,
+        // Deve respeitar o padrão de senha (mínimo 8 caracteres, letras e números).
+        padrao: padroes.senha,
+        // Mensagem exibida quando a senha é fraca.
+        mensagemPadrao: 'Use ao menos 8 caracteres, com letras e números.'
       },
+      // Regras do campo de confirmação de senha.
       confirmar_senha: {
-        required: true,
-        matches: 'senha',
-        matchesMessage: 'As senhas não coincidem.'
+        // Campo obrigatório.
+        obrigatorio: true,
+        // Deve ser igual ao campo "senha".
+        correspondeA: 'senha',
+        // Mensagem exibida quando as senhas diferem.
+        mensagemCorrespondencia: 'As senhas não coincidem.'
       }
     },
-    async (data) => {
-      hideAlert(feedback);
-      setButtonLoading(submitButton, true, 'Criando conta...');
+    // Callback executado quando todos os campos são válidos.
+    async (dadosFormulario) => {
+      // Oculta alertas anteriores.
+      ocultarAlerta(feedback);
+      // Coloca o botão em estado de carregamento.
+      definirCarregamentoBotao(botaoEnviar, true, 'Criando conta...');
 
       try {
-        const user = await register({
-          nome: data.get('nome'),
-          email: data.get('email'),
-          senha: data.get('senha')
+        // Envia o cadastro para a API com os dados do formulário.
+        const usuario = await cadastrar({
+          nome: dadosFormulario.get('nome'),
+          email: dadosFormulario.get('email'),
+          senha: dadosFormulario.get('senha')
         });
-        saveSession(user);
+        // Salva o usuário na sessão do navegador.
+        salvarSessao(usuario);
+        // Redireciona para o dashboard após o cadastro.
         location.assign('dashboard.html');
-      } catch (error) {
-        showAlert(feedback, error.message, 'danger');
-        setButtonLoading(submitButton, false);
+      } catch (erro) {
+        // Exibe a mensagem de erro retornada pela API.
+        mostrarAlerta(feedback, erro.message, 'danger');
+        // Restaura o botão ao estado normal.
+        definirCarregamentoBotao(botaoEnviar, false);
       }
     }
   );

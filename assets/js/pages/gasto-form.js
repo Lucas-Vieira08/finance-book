@@ -1,73 +1,119 @@
-import { patterns, createFormValidator } from '../core/validation.js';
-import { parseCurrency, todayISO } from '../core/format.js';
-import { bindLogout, requireSession } from '../core/session.js';
-import { createGasto } from '../services/gastos.js';
-import { hideAlert, setButtonLoading, showAlert } from '../ui/feedback.js';
-import { applyInputMasks } from '../ui/masks.js';
+// Importa validação, formatação, sessão, serviço de gastos, feedback e máscaras.
+import { padroes, criarValidadorFormulario } from '../core/validation.js';
+import { converterParaNumero, obterDataAtualISO } from '../core/format.js';
+import { vincularLogout, exigirSessao } from '../core/session.js';
+import { criarGasto } from '../services/gastos.js';
+import { ocultarAlerta, definirCarregamentoBotao, mostrarAlerta } from '../ui/feedback.js';
+import { aplicarMascarasCampos } from '../ui/masks.js';
 
-const session = requireSession();
+// Exige sessão ativa; se não houver, redireciona para o login.
+const sessao = exigirSessao();
 
-if (session) {
-  bindLogout();
-  applyInputMasks();
+// Executa a lógica do formulário apenas se houver sessão.
+if (sessao) {
+  // Associa o logout aos links de saída da navegação.
+  vincularLogout();
+  // Aplica as máscaras de moeda e quantidade aos campos.
+  aplicarMascarasCampos();
 
-  const form = document.querySelector('#gasto-form');
+  // Seleciona o formulário de cadastro de gasto.
+  const formulario = document.querySelector('#gasto-form');
+  // Seleciona a área de feedback do formulário.
   const feedback = document.querySelector('#gasto-feedback');
-  const submitButton = form.querySelector('button[type="submit"]');
-  const dateInput = document.querySelector('#gasto-data');
+  // Seleciona o botão de envio do formulário.
+  const botaoEnviar = formulario.querySelector('button[type="submit"]');
+  // Seleciona o campo de data do gasto.
+  const campoData = document.querySelector('#gasto-data');
 
-  if (!dateInput.value) {
-    dateInput.value = todayISO();
+  // Se o campo de data estiver vazio, preenche com a data atual.
+  if (!campoData.value) {
+    campoData.value = obterDataAtualISO();
   }
 
-  createFormValidator(
-    form,
+  // Configura a validação do formulário e a ação de envio.
+  criarValidadorFormulario(
+    formulario,
+    // Regras de validação dos campos do gasto.
     {
+      // Regras do campo descrição.
       descricao: {
-        required: true,
-        pattern: patterns.descricao,
-        patternMessage: 'Use de 3 a 80 caracteres, sem símbolos especiais.'
+        // Campo obrigatório.
+        obrigatorio: true,
+        // Deve respeitar o padrão de descrição.
+        padrao: padroes.descricao,
+        // Mensagem exibida quando o formato é inválido.
+        mensagemPadrao: 'Use de 3 a 80 caracteres, sem símbolos especiais.'
       },
+      // Regras do campo valor.
       valor: {
-        required: true,
-        validate: (value) => {
-          const amount = parseCurrency(value);
-          return Number.isFinite(amount) && amount > 0 ? '' : 'Informe um valor maior que zero.';
+        // Campo obrigatório.
+        obrigatorio: true,
+        // Validação personalizada: valor numérico maior que zero.
+        validar: (valor) => {
+          // Converte o texto mascarado em número.
+          const quantia = converterParaNumero(valor);
+          // Retorna vazio se válido ou a mensagem de erro caso contrário.
+          return Number.isFinite(quantia) && quantia > 0 ? '' : 'Informe um valor maior que zero.';
         }
       },
+      // Regras do campo categoria.
       categoria: {
-        required: true,
-        requiredMessage: 'Selecione uma categoria.'
+        // Campo obrigatório.
+        obrigatorio: true,
+        // Mensagem específica quando nenhuma categoria é selecionada.
+        mensagemObrigatorio: 'Selecione uma categoria.'
       },
+      // Regras do campo data.
       data: {
-        required: true,
-        requiredMessage: 'Informe a data do gasto.'
+        // Campo obrigatório.
+        obrigatorio: true,
+        // Mensagem específica quando a data não é informada.
+        mensagemObrigatorio: 'Informe a data do gasto.'
       },
+      // Regras do campo forma de pagamento.
       formaPagamento: {
-        required: true,
-        requiredMessage: 'Selecione a forma de pagamento.'
+        // Campo obrigatório.
+        obrigatorio: true,
+        // Mensagem específica quando nenhuma forma é selecionada.
+        mensagemObrigatorio: 'Selecione a forma de pagamento.'
       }
     },
-    async (data) => {
-      hideAlert(feedback);
-      setButtonLoading(submitButton, true, 'Salvando...');
+    // Callback executado quando os campos são válidos.
+    async (dadosFormulario) => {
+      // Oculta alertas anteriores.
+      ocultarAlerta(feedback);
+      // Coloca o botão em estado de carregamento.
+      definirCarregamentoBotao(botaoEnviar, true, 'Salvando...');
 
       try {
-        await createGasto({
-          usuarioId: String(session.id),
-          descricao: String(data.get('descricao')).trim(),
-          valor: parseCurrency(data.get('valor')),
-          categoria: data.get('categoria'),
-          data: data.get('data'),
-          formaPagamento: data.get('formaPagamento'),
-          recorrente: data.get('recorrente') === 'on',
+        // Envia o novo gasto para a API (POST /gastos).
+        await criarGasto({
+          // Associa o gasto ao usuário logado.
+          usuarioId: String(sessao.id),
+          // Descrição sem espaços nas pontas.
+          descricao: String(dadosFormulario.get('descricao')).trim(),
+          // Valor convertido para número.
+          valor: converterParaNumero(dadosFormulario.get('valor')),
+          // Categoria selecionada.
+          categoria: dadosFormulario.get('categoria'),
+          // Data informada no campo de data.
+          data: dadosFormulario.get('data'),
+          // Forma de pagamento selecionada.
+          formaPagamento: dadosFormulario.get('formaPagamento'),
+          // Marca como recorrente quando o checkbox está marcado ("on").
+          recorrente: dadosFormulario.get('recorrente') === 'on',
+          // Data/hora de criação em formato ISO.
           criadoEm: new Date().toISOString()
         });
-        showAlert(feedback, 'Gasto salvo com sucesso. Redirecionando...', 'success');
+        // Exibe mensagem de sucesso antes de redirecionar.
+        mostrarAlerta(feedback, 'Gasto salvo com sucesso. Redirecionando...', 'success');
+        // Redireciona para a lista de gastos.
         location.assign('gastos.html');
-      } catch (error) {
-        showAlert(feedback, error.message, 'danger');
-        setButtonLoading(submitButton, false);
+      } catch (erro) {
+        // Exibe a mensagem de erro retornada pela API.
+        mostrarAlerta(feedback, erro.message, 'danger');
+        // Restaura o botão ao estado normal.
+        definirCarregamentoBotao(botaoEnviar, false);
       }
     }
   );

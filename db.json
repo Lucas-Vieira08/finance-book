@@ -6,6 +6,13 @@
       "email": "demo@financebook.local",
       "senha": "demo1234",
       "criadoEm": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "b8526198-a542-4cd1-9746-5e8a448bd165",
+      "nome": "isaque",
+      "email": "isaque@gmail.com",
+      "senha": "isaque123",
+      "criadoEm": "2026-12-15T17:46:02.666Z"
     }
   ],
   "gastos": [

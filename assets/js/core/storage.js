@@ -1,26 +1,39 @@
-import { STORAGE_KEYS } from './config.js';
+// Importa as chaves utilizadas no localStorage.
+import { CHAVES_ARMAZENAMENTO } from './config.js';
 
-export function loadGastoFilters() {
+// Carrega os filtros da tela de gastos salvos no localStorage.
+export function carregarFiltrosGasto() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEYS.gastoFilters);
-    return raw ? JSON.parse(raw) : {};
+    // Lê o texto JSON salvo com os filtros.
+    const bruto = localStorage.getItem(CHAVES_ARMAZENAMENTO.filtrosGasto);
+    // Converte o JSON em objeto ou retorna objeto vazio se não houver dados.
+    return bruto ? JSON.parse(bruto) : {};
   } catch {
+    // Se houver erro ao ler/interpretar, retorna objeto vazio.
     return {};
   }
 }
 
-export function saveGastoFilters(filters) {
-  localStorage.setItem(STORAGE_KEYS.gastoFilters, JSON.stringify(filters));
+// Salva no localStorage os filtros atuais da tela de gastos.
+export function salvarFiltrosGasto(filtros) {
+  // Grava os filtros serializados em JSON.
+  localStorage.setItem(CHAVES_ARMAZENAMENTO.filtrosGasto, JSON.stringify(filtros));
 }
 
-export function clearGastoFilters() {
-  localStorage.removeItem(STORAGE_KEYS.gastoFilters);
+// Remove os filtros de gastos armazenados.
+export function limparFiltrosGasto() {
+  // Apaga a chave de filtros do localStorage.
+  localStorage.removeItem(CHAVES_ARMAZENAMENTO.filtrosGasto);
 }
 
-export function loadLastTicker() {
-  return localStorage.getItem(STORAGE_KEYS.lastTicker) || 'PETR4';
+// Recupera o último ticker consultado; usa "PETR4" como padrão.
+export function carregarUltimoTicker() {
+  // Retorna o valor salvo ou o ticker padrão quando não há registro.
+  return localStorage.getItem(CHAVES_ARMAZENAMENTO.ultimoTicker) || 'PETR4';
 }
 
-export function saveLastTicker(ticker) {
-  localStorage.setItem(STORAGE_KEYS.lastTicker, ticker);
+// Salva o último ticker consultado para reaproveitá-lo na próxima visita.
+export function salvarUltimoTicker(ticker) {
+  // Grava o ticker no localStorage.
+  localStorage.setItem(CHAVES_ARMAZENAMENTO.ultimoTicker, ticker);
 }

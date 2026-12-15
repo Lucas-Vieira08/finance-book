@@ -1,48 +1,70 @@
-import { CATEGORY_LABELS } from '../core/config.js';
-import { formatCurrency, labelFor } from '../core/format.js';
-import { bindLogout, requireSession } from '../core/session.js';
-import { listGastos } from '../services/gastos.js';
-import { listInvestimentos } from '../services/investimentos.js';
-import { hideAlert, showAlert } from '../ui/feedback.js';
+// Importa configuração, formatação, sessão, serviços de dados e feedback visual.
+import { ROTULOS_CATEGORIA } from '../core/config.js';
+import { formatarMoeda, obterRotulo } from '../core/format.js';
+import { vincularLogout, exigirSessao } from '../core/session.js';
+import { listarGastos } from '../services/gastos.js';
+import { listarInvestimentos } from '../services/investimentos.js';
+import { ocultarAlerta, mostrarAlerta } from '../ui/feedback.js';
 
-const session = requireSession();
+// Exige sessão ativa; se não houver, redireciona para o login.
+const sessao = exigirSessao();
 
-if (session) {
+// Executa o carregamento do dashboard apenas se houver sessão.
+if (sessao) {
+  // Obtém o jQuery global.
   const $ = window.jQuery;
+  // Seleciona a área de feedback do dashboard.
   const feedback = document.querySelector('#dashboard-feedback');
-  const chart = document.querySelector('#gastos-categoria-chart');
-  const rootStyles = getComputedStyle(document.documentElement);
-  const colors = ['--fb-primary', '--fb-secondary', '--fb-warning-text', '--fb-neutral-text', '--fb-error'].map((token) =>
-    rootStyles.getPropertyValue(token).trim()
+  // Seleciona o container do gráfico de gastos por categoria.
+  const grafico = document.querySelector('#gastos-categoria-chart');
+  // Obtém os estilos computados do elemento raiz para ler as variáveis CSS de cor.
+  const estilosRaiz = getComputedStyle(document.documentElement);
+  // Lê as cores do tema (variáveis CSS) para usar no gráfico.
+  const cores = ['--fb-primary', '--fb-secondary', '--fb-warning-text', '--fb-neutral-text', '--fb-error'].map((token) =>
+    estilosRaiz.getPropertyValue(token).trim()
   );
 
-  bindLogout();
+  // Associa o logout aos links de saída da navegação.
+  vincularLogout();
 
-  const toAmount = (value) => {
-    const amount = Number(value);
-    return Number.isFinite(amount) ? amount : 0;
+  // Converte um valor em número seguro (retorna 0 para valores inválidos).
+  const converterParaValor = (valor) => {
+    // Converte o valor recebido para número.
+    const quantia = Number(valor);
+    // Retorna o número se for finito; caso contrário, retorna 0.
+    return Number.isFinite(quantia) ? quantia : 0;
   };
 
-  const renderCategorias = (gastos) => {
-    const totals = gastos.reduce((accumulator, gasto) => {
-      const amount = toAmount(gasto.valor);
+  // Desenha o gráfico de rosca e a legenda com os gastos agrupados por categoria.
+  const renderizarCategorias = (gastos) => {
+    // Soma os valores dos gastos por categoria em um objeto acumulador.
+    const totais = gastos.reduce((acumulador, gasto) => {
+      // Converte o valor do gasto em número seguro.
+      const quantia = converterParaValor(gasto.valor);
 
-      if (amount <= 0) {
-        return accumulator;
+      // Ignora gastos sem valor positivo.
+      if (quantia <= 0) {
+        return acumulador;
       }
 
-      const key = gasto.categoria || 'outros';
-      accumulator[key] = (accumulator[key] || 0) + amount;
-      return accumulator;
+      // Usa a categoria do gasto ou "outros" quando não informada.
+      const chave = gasto.categoria || 'outros';
+      // Acumula o valor na categoria correspondente.
+      acumulador[chave] = (acumulador[chave] || 0) + quantia;
+      // Retorna o acumulador para a próxima iteração.
+      return acumulador;
     }, {});
-    const entries = Object.entries(totals)
-      .filter(([, value]) => value > 0)
+    // Converte o objeto em pares [categoria, total], filtra positivos e ordena do maior para o menor.
+    const entradas = Object.entries(totais)
+      .filter(([, valor]) => valor > 0)
       .sort((a, b) => b[1] - a[1]);
 
-    $(chart).empty();
+    // Limpa o container do gráfico antes de renderizar.
+    $(grafico).empty();
 
-    if (!entries.length) {
-      $(chart).append(
+    // Sem dados: exibe estado vazio com rosca apagada e mensagem.
+    if (!entradas.length) {
+      $(grafico).append(
         $('<div>')
           .append($('<div>').addClass('fb-chart-donut').attr('aria-hidden', 'true'))
           .append($('<p>').addClass('fb-empty-title').text('Sem dados para exibir'))
@@ -51,63 +73,89 @@ if (session) {
       return;
     }
 
-    const total = entries.reduce((sum, [, value]) => sum + value, 0);
+    // Soma o total geral de todos os gastos considerados.
+    const total = entradas.reduce((soma, [, valor]) => soma + valor, 0);
+    // Controla a posição percentual acumulada na rosca (início de cada segmento).
     let cursor = 0;
-    const stops = entries.map(([, value], index) => {
-      const start = cursor;
-      cursor += (value / total) * 100;
-      return `${colors[index % colors.length]} ${start}% ${cursor}%`;
+    // Monta os segmentos do conic-gradient proporcionais ao valor de cada categoria.
+    const segmentos = entradas.map(([, valor], indice) => {
+      // Guarda o início percentual do segmento atual.
+      const inicio = cursor;
+      // Avança o cursor com a fração percentual desta categoria.
+      cursor += (valor / total) * 100;
+      // Retorna o trecho do gradiente: cor, início% e fim%.
+      return `${cores[indice % cores.length]} ${inicio}% ${cursor}%`;
     });
-    const $donut = $('<div>')
+    // Cria o elemento visual da rosca com recorte central.
+    const $rosca = $('<div>')
       .addClass('fb-chart-donut')
       .attr('aria-hidden', 'true')
       .css('border', '0')
       .css(
         'background',
-        `radial-gradient(circle at center, var(--fb-surface) 0 52%, transparent 53%), conic-gradient(${stops.join(', ')})`
+        `radial-gradient(circle at center, var(--fb-surface) 0 52%, transparent 53%), conic-gradient(${segmentos.join(', ')})`
       );
-    const $legend = $('<ul>').addClass('fb-chart-legend').attr('aria-label', 'Gastos por categoria');
+    // Cria a lista de legenda do gráfico.
+    const $legenda = $('<ul>').addClass('fb-chart-legend').attr('aria-label', 'Gastos por categoria');
 
-    entries.forEach(([key, value], index) => {
+    // Para cada categoria, adiciona um item na legenda com cor, nome e valor.
+    entradas.forEach(([chave, valor], indice) => {
+      // Cria o item de legenda.
       const $item = $('<li>');
+      // Adiciona o marcador colorido correspondente ao segmento.
       $item.append(
         $('<span>')
           .addClass('fb-chart-dot')
-          .css('background-color', colors[index % colors.length])
+          .css('background-color', cores[indice % cores.length])
           .attr('aria-hidden', 'true')
       );
-      $item.append(document.createTextNode(` ${labelFor(CATEGORY_LABELS, key)} `));
-      $item.append($('<strong>').text(formatCurrency(value)));
-      $legend.append($item);
+      // Adiciona o nome traduzido da categoria.
+      $item.append(document.createTextNode(` ${obterRotulo(ROTULOS_CATEGORIA, chave)} `));
+      // Adiciona o valor total formatado em moeda.
+      $item.append($('<strong>').text(formatarMoeda(valor)));
+      // Insere o item na legenda.
+      $legenda.append($item);
     });
 
-    $(chart).append(
+    // Insere no container o gráfico, o texto com o total e a legenda.
+    $(grafico).append(
       $('<div>')
-        .append($donut)
+        .append($rosca)
         .append(
           $('<p>')
             .addClass('fb-empty-title')
-            .text(`Total: ${formatCurrency(total)}`)
+            .text(`Total: ${formatarMoeda(total)}`)
         )
-        .append($legend)
+        .append($legenda)
     );
   };
 
-  const load = async () => {
+  // Carrega gastos e investimentos da API e atualiza os cards e o gráfico.
+  const carregar = async () => {
     try {
-      const [gastos, investimentos] = await Promise.all([listGastos(session.id), listInvestimentos(session.id)]);
-      const totalGastos = gastos.reduce((sum, item) => sum + toAmount(item.valor), 0);
-      const totalInvestido = investimentos.reduce((sum, item) => sum + toAmount(item.valor), 0);
+      // Faz as duas buscas em paralelo para o usuário logado.
+      const [gastos, investimentos] = await Promise.all([listarGastos(sessao.id), listarInvestimentos(sessao.id)]);
+      // Soma o valor total dos gastos.
+      const totalGastos = gastos.reduce((soma, item) => soma + converterParaValor(item.valor), 0);
+      // Soma o valor total investido.
+      const totalInvestido = investimentos.reduce((soma, item) => soma + converterParaValor(item.valor), 0);
 
-      $('#stat-total-gastos').text(formatCurrency(totalGastos));
-      $('#stat-total-investido').text(formatCurrency(totalInvestido));
+      // Atualiza o card de total de gastos com moeda formatada.
+      $('#stat-total-gastos').text(formatarMoeda(totalGastos));
+      // Atualiza o card de total investido com moeda formatada.
+      $('#stat-total-investido').text(formatarMoeda(totalInvestido));
+      // Atualiza o card de quantidade de ativos.
       $('#stat-ativos').text(investimentos.length);
-      renderCategorias(gastos);
-      hideAlert(feedback);
-    } catch (error) {
-      showAlert(feedback, error.message, 'danger');
+      // Renderiza o gráfico de categorias com os gastos carregados.
+      renderizarCategorias(gastos);
+      // Oculta qualquer mensagem de erro anterior.
+      ocultarAlerta(feedback);
+    } catch (erro) {
+      // Exibe o erro retornado ao buscar os dados.
+      mostrarAlerta(feedback, erro.message, 'danger');
     }
   };
 
-  load();
+  // Inicia o carregamento dos dados do dashboard.
+  carregar();
 }

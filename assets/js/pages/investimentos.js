@@ -1,99 +1,159 @@
-import { patterns, createFormValidator } from '../core/validation.js';
-import { formatCurrency, formatPercent, normalizeTicker } from '../core/format.js';
-import { bindLogout, requireSession } from '../core/session.js';
-import { loadLastTicker, saveLastTicker } from '../core/storage.js';
-import { listInvestimentos } from '../services/investimentos.js';
-import { fetchQuote } from '../services/quotes.js';
-import { hideAlert, setButtonLoading, showAlert } from '../ui/feedback.js';
-import { createTableSearch } from '../ui/table-search.js';
-import { renderInvestimentosRows, renderTableError } from '../ui/tables.js';
+// Importa validação, formatação, sessão, armazenamento, serviços, feedback, busca e tabela.
+import { padroes, criarValidadorFormulario } from '../core/validation.js';
+import { formatarMoeda, formatarPorcentagem, normalizarTicker } from '../core/format.js';
+import { vincularLogout, exigirSessao } from '../core/session.js';
+import { carregarUltimoTicker, salvarUltimoTicker } from '../core/storage.js';
+import { listarInvestimentos } from '../services/investimentos.js';
+import { buscarCotacao } from '../services/quotes.js';
+import { ocultarAlerta, definirCarregamentoBotao, mostrarAlerta } from '../ui/feedback.js';
+import { criarBuscaTabela } from '../ui/table-search.js';
+import { renderizarLinhasInvestimentos, renderizarErroTabela } from '../ui/tables.js';
 
-const session = requireSession();
+// Exige sessão ativa; se não houver, redireciona para o login.
+const sessao = exigirSessao();
 
-if (session) {
+// Executa a lógica da página apenas se houver sessão.
+if (sessao) {
+  // Obtém o jQuery global.
   const $ = window.jQuery;
-  const tbody = document.querySelector('#investimentos-tbody');
-  const listFeedback = document.querySelector('#investimentos-feedback');
-  const note = document.querySelector('#investimentos-note');
-  const tableSearch = createTableSearch({
-    input: document.querySelector('#investimentos-search'),
-    clearButton: document.querySelector('#investimentos-search-clear'),
-    tbody,
-    colspan: 5
+  // Seleciona o corpo da tabela de investimentos.
+  const corpoTabela = document.querySelector('#investimentos-tbody');
+  // Seleciona a área de feedback da lista de investimentos.
+  const feedbackLista = document.querySelector('#investimentos-feedback');
+  // Seleciona o texto de aviso/contagem de investimentos.
+  const aviso = document.querySelector('#investimentos-note');
+  // Configura a busca em tempo real da tabela de investimentos.
+  const buscaTabela = criarBuscaTabela({
+    // Campo de texto da busca.
+    campoBusca: document.querySelector('#investimentos-search'),
+    // Botão que limpa a busca.
+    botaoLimpar: document.querySelector('#investimentos-search-clear'),
+    // Corpo da tabela onde as linhas serão filtradas.
+    corpoTabela,
+    // Número de colunas da tabela (usado na linha de resultado vazio).
+    colunas: 5
   });
-  const quoteForm = document.querySelector('#cotacao-form');
-  const quoteFeedback = document.querySelector('#cotacao-feedback');
-  const quoteButton = document.querySelector('#cotacao-button');
-  const tickerInput = document.querySelector('#cotacao-ativo');
+  // Seleciona o formulário de consulta de cotação.
+  const formularioCotacao = document.querySelector('#cotacao-form');
+  // Seleciona a área de feedback da consulta de cotação.
+  const feedbackCotacao = document.querySelector('#cotacao-feedback');
+  // Seleciona o botão de consultar cotação.
+  const botaoCotacao = document.querySelector('#cotacao-button');
+  // Seleciona o campo de ticker da consulta.
+  const campoTicker = document.querySelector('#cotacao-ativo');
 
-  bindLogout();
-  tickerInput.value = loadLastTicker();
+  // Associa o logout aos links de saída da navegação.
+  vincularLogout();
+  // Preenche o campo de ticker com o último ticker consultado (ou PETR4).
+  campoTicker.value = carregarUltimoTicker();
 
-  const clearQuote = () => {
+  // Limpa os campos de exibição da cotação, voltando ao estado inicial.
+  const limparCotacao = () => {
+    // Exibe traço no código do ativo.
     $('#cotacao-ativo-valor').text('—');
+    // Limpa o nome do ativo.
     $('#cotacao-ativo-nome').text('');
+    // Exibe traço no preço.
     $('#cotacao-preco').text('—');
+    // Exibe traço na variação e remove as classes de cor.
     $('#cotacao-variacao').text('—').removeClass('text-success text-danger');
   };
 
-  const renderQuote = (quote) => {
-    const change = Number(quote.changePercent);
-    const variationClass = Number.isFinite(change) ? (change >= 0 ? 'text-success' : 'text-danger') : '';
+  // Exibe na tela os dados de uma cotação consultada.
+  const renderizarCotacao = (cotacao) => {
+    // Converte a variação percentual para número.
+    const variacao = Number(cotacao.variacaoPercentual);
+    // Define a classe de cor (verde para positiva, vermelha para negativa).
+    const classeVariacao = Number.isFinite(variacao) ? (variacao >= 0 ? 'text-success' : 'text-danger') : '';
 
-    $('#cotacao-ativo-valor').text(quote.symbol);
-    $('#cotacao-ativo-nome').text(quote.name);
-    $('#cotacao-preco').text(formatCurrency(quote.price));
+    // Exibe o código do ativo.
+    $('#cotacao-ativo-valor').text(cotacao.simbolo);
+    // Exibe o nome do ativo.
+    $('#cotacao-ativo-nome').text(cotacao.nome);
+    // Exibe o preço formatado como moeda.
+    $('#cotacao-preco').text(formatarMoeda(cotacao.preco));
 
-    const $variation = $('#cotacao-variacao').text(formatPercent(quote.changePercent)).removeClass('text-success text-danger');
+    // Exibe a variação formatada e limpa classes de cor anteriores.
+    const $variacao = $('#cotacao-variacao').text(formatarPorcentagem(cotacao.variacaoPercentual)).removeClass('text-success text-danger');
 
-    if (variationClass) {
-      $variation.addClass(variationClass);
+    // Aplica a classe de cor quando a variação é numérica.
+    if (classeVariacao) {
+      $variacao.addClass(classeVariacao);
     }
   };
 
-  const load = async () => {
-    showAlert(listFeedback, 'Carregando investimentos...', 'info');
+  // Carrega os investimentos do usuário e atualiza a tabela.
+  const carregar = async () => {
+    // Exibe mensagem de carregamento.
+    mostrarAlerta(feedbackLista, 'Carregando investimentos...', 'info');
 
     try {
-      const investimentos = await listInvestimentos(session.id);
-      renderInvestimentosRows($(tbody), investimentos);
-      note.textContent = `${investimentos.length} ${investimentos.length === 1 ? 'investimento cadastrado' : 'investimentos cadastrados'}.`;
-      tableSearch?.apply();
-      hideAlert(listFeedback);
-    } catch (error) {
-      renderTableError($(tbody), 5, 'Não foi possível carregar os investimentos', 'Verifique a API local e tente novamente.');
-      note.textContent = 'Não foi possível carregar os investimentos.';
-      showAlert(listFeedback, error.message, 'danger');
+      // Busca os investimentos do usuário logado.
+      const investimentos = await listarInvestimentos(sessao.id);
+      // Renderiza as linhas da tabela com os investimentos retornados.
+      renderizarLinhasInvestimentos($(corpoTabela), investimentos);
+      // Atualiza a contagem de investimentos (singular/plural).
+      aviso.textContent = `${investimentos.length} ${
+        investimentos.length === 1 ? 'investimento cadastrado' : 'investimentos cadastrados'
+      }.`;
+      // Reaplica a busca textual sobre as novas linhas.
+      buscaTabela?.aplicar();
+      // Oculta a mensagem de carregamento/erro.
+      ocultarAlerta(feedbackLista);
+    } catch (erro) {
+      // Exibe estado de erro na tabela.
+      renderizarErroTabela($(corpoTabela), 5, 'Não foi possível carregar os investimentos', 'Verifique a API local e tente novamente.');
+      // Atualiza o texto de aviso.
+      aviso.textContent = 'Não foi possível carregar os investimentos.';
+      // Exibe a mensagem de erro retornada pela API.
+      mostrarAlerta(feedbackLista, erro.message, 'danger');
     }
   };
 
-  createFormValidator(
-    quoteForm,
+  // Configura a validação e o envio do formulário de consulta de cotação.
+  criarValidadorFormulario(
+    formularioCotacao,
+    // Regras de validação do campo de ticker.
     {
       ativo: {
-        required: true,
-        pattern: patterns.ticker,
-        patternMessage: 'Use um ticker como PETR4 ou VALE3.'
+        // Campo obrigatório.
+        obrigatorio: true,
+        // Deve respeitar o padrão de ticker.
+        padrao: padroes.ticker,
+        // Mensagem exibida quando o ticker é inválido.
+        mensagemPadrao: 'Use um ticker como PETR4 ou VALE3.'
       }
     },
-    async (data) => {
-      const ticker = normalizeTicker(data.get('ativo'));
-      saveLastTicker(ticker);
-      setButtonLoading(quoteButton, true, 'Consultando...');
-      showAlert(quoteFeedback, 'Consultando brapi.dev...', 'info');
+    // Callback executado quando o ticker informado é válido.
+    async (dadosFormulario) => {
+      // Normaliza o ticker digitado.
+      const ticker = normalizarTicker(dadosFormulario.get('ativo'));
+      // Salva o ticker como último consultado no localStorage.
+      salvarUltimoTicker(ticker);
+      // Coloca o botão em estado de carregamento.
+      definirCarregamentoBotao(botaoCotacao, true, 'Consultando...');
+      // Exibe mensagem de consulta em andamento.
+      mostrarAlerta(feedbackCotacao, 'Consultando brapi.dev...', 'info');
 
       try {
-        const quote = await fetchQuote(ticker);
-        renderQuote(quote);
-        showAlert(quoteFeedback, `Cotação de ${quote.symbol} atualizada.`, 'success');
-      } catch (error) {
-        clearQuote();
-        showAlert(quoteFeedback, error.message, 'danger');
+        // Busca a cotação do ticker na brapi.dev.
+        const cotacao = await buscarCotacao(ticker);
+        // Exibe os dados da cotação na tela.
+        renderizarCotacao(cotacao);
+        // Exibe mensagem de sucesso com o símbolo consultado.
+        mostrarAlerta(feedbackCotacao, `Cotação de ${cotacao.simbolo} atualizada.`, 'success');
+      } catch (erro) {
+        // Limpa os campos de cotação em caso de erro.
+        limparCotacao();
+        // Exibe a mensagem de erro retornada.
+        mostrarAlerta(feedbackCotacao, erro.message, 'danger');
       } finally {
-        setButtonLoading(quoteButton, false);
+        // Restaura o botão ao estado normal.
+        definirCarregamentoBotao(botaoCotacao, false);
       }
     }
   );
 
-  load();
+  // Carrega a lista de investimentos ao abrir a página.
+  carregar();
 }
