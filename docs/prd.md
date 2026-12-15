@@ -6,9 +6,9 @@ A organização das finanças pessoais pode se tornar uma tarefa difícil quando
 
 Diante desse cenário, o **FinanceBook — Livro Financeiro** tem como objetivo facilitar a organização financeira pessoal, oferecendo uma aplicação que permita ao usuário registrar, consultar e acompanhar seus gastos e investimentos em um único lugar.
 
-Na área de investimentos, o sistema utilizará a **brapi.dev**, uma API pública de dados financeiros, para consultar cotações de ativos e complementar as informações cadastradas pelo usuário.
+Na área de investimentos, o sistema utiliza a **brapi.dev**, uma API pública de dados financeiros, para consultar cotações de ativos e complementar as informações cadastradas pelo usuário.
 
-O FinanceBook possui caráter exclusivamente informativo e organizacional. A aplicação não realizará pagamentos, transferências ou operações reais de compra e venda de ativos.
+O FinanceBook possui caráter exclusivamente informativo e organizacional. A aplicação não realiza pagamentos, transferências ou operações reais de compra e venda de ativos.
 
 ---
 
@@ -24,7 +24,7 @@ O FinanceBook possui caráter exclusivamente informativo e organizacional. A apl
 
 As funcionalidades abaixo são descritas sob a perspectiva do usuário que deseja organizar suas finanças pessoais.
 
-> **Escopo implementado na Entrega 3:** cadastro, login simulado, criação e listagem de gastos e investimentos, filtros de gastos, dashboard, validação, máscaras, consulta de cotações e persistência com JSON Server. As histórias de atualização e exclusão (US05, US06, US10 e US11) permanecem planejadas para etapas futuras.
+> **Escopo implementado (versão final, Entrega 3):** cadastro, login simulado, criação e listagem de gastos e investimentos, filtros de gastos, dashboard, validação, máscaras, consulta de cotações e persistência com JSON Server. As histórias de atualização e exclusão (US05, US06, US10 e US11) não foram implementadas e estão fora do escopo do projeto.
 
 ### 👀 Épico 1: Acesso e Conta
 
@@ -43,10 +43,10 @@ As funcionalidades abaixo são descritas sob a perspectiva do usuário que desej
 
 ### 📝 Épico 3: Gerenciamento de Gastos
 
-- **US05 - Atualização de gastos:** Como um Usuário, quero editar um gasto cadastrado, para corrigir ou atualizar suas informações.
+- **US05 - Atualização de gastos _(não implementada)_:** Como um Usuário, quero editar um gasto cadastrado, para corrigir ou atualizar suas informações.
   - _Critérios de Aceitação:_ O gasto deve pertencer ao usuário autenticado e os dados alterados devem passar pelas mesmas validações utilizadas no cadastro.
 
-- **US06 - Exclusão de gastos:** Como um Usuário, quero excluir um gasto cadastrado, para remover registros que não sejam mais necessários.
+- **US06 - Exclusão de gastos _(não implementada)_:** Como um Usuário, quero excluir um gasto cadastrado, para remover registros que não sejam mais necessários.
   - _Critérios de Aceitação:_ O gasto deve pertencer ao usuário autenticado, o sistema deve solicitar confirmação antes da exclusão e o registro excluído não deve permanecer disponível para consulta.
 
 ### 🔎 Épico 4: Consulta e Análise de Gastos
@@ -58,15 +58,15 @@ As funcionalidades abaixo são descritas sob a perspectiva do usuário que desej
 
 ### 📈 Épico 5: Cadastro de Investimentos
 
-- **US09 - Registro de investimentos:** Como um Usuário, quero cadastrar um investimento informando ativo, tipo, quantidade, valor investido e data, para manter minha carteira organizada.
-  - _Critérios de Aceitação:_ Os campos obrigatórios devem ser preenchidos, a quantidade deve ser maior que zero, o valor investido deve ser maior que zero e o registro deve ser associado ao usuário autenticado.
+- **US09 - Registro de investimentos:** Como um Usuário, quero cadastrar um investimento informando ativo, tipo, quantidade de cotas e data, para manter minha carteira organizada.
+  - _Critérios de Aceitação:_ Os campos obrigatórios devem ser preenchidos, a quantidade de cotas informada pelo usuário deve ser maior que zero, o valor investido deve ser maior que zero e o registro deve ser associado ao usuário autenticado. Para ações e fundos, o valor investido é calculado a partir da quantidade informada e da cotação atual; quando a cotação não está disponível, e nos demais tipos de ativo, o valor é informado pelo usuário.
 
 ### ⚙️ Épico 6: Gerenciamento de Investimentos
 
-- **US10 - Atualização de investimentos:** Como um Usuário, quero editar um investimento cadastrado, para corrigir ou atualizar suas informações.
+- **US10 - Atualização de investimentos _(não implementada)_:** Como um Usuário, quero editar um investimento cadastrado, para corrigir ou atualizar suas informações.
   - _Critérios de Aceitação:_ O investimento deve pertencer ao usuário autenticado e os dados alterados devem passar pelas mesmas validações utilizadas no cadastro.
 
-- **US11 - Exclusão de investimentos:** Como um Usuário, quero excluir um investimento cadastrado, para manter minha carteira atualizada.
+- **US11 - Exclusão de investimentos _(não implementada)_:** Como um Usuário, quero excluir um investimento cadastrado, para manter minha carteira atualizada.
   - _Critérios de Aceitação:_ O investimento deve pertencer ao usuário autenticado, o sistema deve solicitar confirmação antes da exclusão e o registro excluído não deve permanecer disponível para consulta.
 
 ### 📊 Épico 7: Consulta e Análise de Investimentos
@@ -76,8 +76,8 @@ As funcionalidades abaixo são descritas sob a perspectiva do usuário que desej
 
 ### 📡 Épico 8: Cotações de Ativos
 
-- **US13 - Consulta de cotação:** Como um Usuário, quero consultar a cotação atual de um ativo cadastrado, para obter uma referência atualizada sobre seu valor.
-  - _Critérios de Aceitação:_ O sistema deve realizar uma requisição assíncrona à brapi.dev, apresentar os dados retornados pela API e informar o usuário caso a consulta não esteja disponível.
+- **US13 - Consulta de cotação:** Como um Usuário, quero consultar a cotação atual de um ativo informando o seu ticker, para obter uma referência atualizada sobre seu valor.
+  - _Critérios de Aceitação:_ O ativo consultado não precisa estar cadastrado na carteira. O sistema deve realizar uma requisição assíncrona à brapi.dev, apresentar os dados retornados pela API e informar o usuário caso a consulta não esteja disponível.
 
 ### 📋 Épico 9: Dashboard Financeiro
 
@@ -105,16 +105,16 @@ As funcionalidades abaixo são descritas sob a perspectiva do usuário que desej
 - **RN02 - Dados dos gastos:** Todo gasto deve possuir descrição, valor, categoria, data e forma de pagamento.
 - **RN03 - Categorias e pagamento:** Todo gasto deve estar associado a uma categoria e a uma forma de pagamento válida.
 - **RN04 - Dados dos investimentos:** Todo investimento deve possuir ativo, tipo, quantidade, valor investido e data.
-- **RN05 - Quantidade de investimentos:** A quantidade informada para um investimento deve ser maior que zero.
-- **RN06 - Valor dos investimentos:** O valor investido deve ser maior que zero.
+- **RN05 - Quantidade de investimentos:** A quantidade de cotas informada pelo usuário para um investimento deve ser maior que zero.
+- **RN06 - Valor dos investimentos:** O valor investido deve ser maior que zero. Em ações e fundos ele é calculado pela quantidade de cotas e pela cotação atual; nos demais casos é informado pelo usuário.
 - **RN07 - Associação de registros:** Todo gasto e investimento deve estar associado a um usuário.
 - **RN08 - Isolamento de dados:** O usuário deve visualizar e manipular somente os gastos e investimentos associados à sua conta.
 - **RN09 - Persistência dos registros:** Os gastos e investimentos cadastrados devem ser armazenados e permanecer disponíveis para consulta posteriormente.
-- **RN10 - Exclusão de registros:** Gastos e investimentos excluídos pelo usuário não devem permanecer disponíveis para consulta. _(Regra prevista para etapa futura; edição e exclusão não fazem parte da Entrega 3.)_
-- **RN11 - Consulta de cotação:** As cotações dos ativos serão obtidas através da brapi.dev e utilizadas como informações complementares aos investimentos cadastrados.
-- **RN12 - Indisponibilidade da API:** Caso a brapi.dev esteja indisponível ou a consulta não seja realizada com sucesso, o sistema deverá informar o usuário sem comprometer os dados cadastrados.
+- **RN10 - Exclusão de registros:** Gastos e investimentos excluídos pelo usuário não devem permanecer disponíveis para consulta. _(Regra não implementada: edição e exclusão ficaram fora do escopo do projeto.)_
+- **RN11 - Consulta de cotação:** As cotações dos ativos são obtidas através da brapi.dev a partir do ticker informado pelo usuário, sem necessidade de cadastro prévio do ativo, e utilizadas como informações complementares aos investimentos.
+- **RN12 - Indisponibilidade da API:** Caso a brapi.dev esteja indisponível ou a consulta não seja realizada com sucesso, o sistema deve informar o usuário sem comprometer os dados cadastrados.
 - **RN13 - Validação dos dados:** Os dados inseridos pelo usuário devem atender às validações definidas para cada tipo de registro antes de serem armazenados.
-- **RN14 - Operações financeiras:** O FinanceBook não realizará pagamentos, transferências ou operações reais de compra e venda de ativos.
+- **RN14 - Operações financeiras:** O FinanceBook não realiza pagamentos, transferências ou operações reais de compra e venda de ativos.
 - **RN15 - Recorrência de gastos:** O usuário pode indicar se um gasto é recorrente; a informação é apenas organizacional e não gera lançamentos automáticos.
 - **RN16 - Sessão simulada:** O acesso às páginas internas depende de uma sessão armazenada no navegador; não há autenticação segura no servidor nesta versão.
 
@@ -122,8 +122,9 @@ As funcionalidades abaixo são descritas sob a perspectiva do usuário que desej
 
 ## 5. Fora do Escopo
 
-As seguintes funcionalidades não fazem parte do escopo inicial do FinanceBook:
+As seguintes funcionalidades não fazem parte do escopo do FinanceBook:
 
+- Edição e exclusão de gastos e investimentos.
 - Realização de pagamentos.
 - Transferências bancárias.
 - Compra ou venda de ativos.

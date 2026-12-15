@@ -1,6 +1,6 @@
 # 🛠️ Especificação Técnica (Tech Spec) - FinanceBook
 
-Este documento descreve a arquitetura implementada na **Entrega 3** do projeto **FinanceBook — Livro Financeiro**.
+Este documento descreve a arquitetura implementada na versão final (**Entrega 3**) do projeto **FinanceBook — Livro Financeiro**.
 
 ## 1. Visão Geral da Arquitetura
 
@@ -13,13 +13,15 @@ Navegador
    ├── Módulos JavaScript (ES Modules)
    │      ├── sessionStorage → sessão simulada
    │      └── fetch → JSON Server (API fake)
-   └── fetch → brapi.dev (cotações)
+   ├── fetch → brapi.dev (cotações)
+   └── CSS → Google Fonts (fonte Inter, via CDN)
 ```
 
 - O **JSON Server 0.17.4** serve os arquivos estáticos na porta `3000` e expõe os endpoints da API fake a partir de `db.json`. Os scripts usam `--host 127.0.0.1`, restringindo a execução ao loopback.
 - As páginas internas usam uma sessão simulada armazenada em `sessionStorage`.
 - Os registros são persistidos em `db.json` pelo JSON Server.
 - As cotações são obtidas diretamente da **brapi.dev** no navegador e não são persistidas.
+- A única dependência carregada por CDN é a fonte **Inter** (Google Fonts), referenciada no `<head>` de todas as páginas. Bootstrap, jQuery, jQuery Mask e Bootstrap Icons são servidos localmente; sem acesso ao CDN, o navegador usa a fonte de sistema definida em `tokens.css`.
 
 A aplicação não possui backend próprio, autenticação real ou controle de acesso no servidor.
 
@@ -103,7 +105,7 @@ As informações de cotação dos ativos **não são armazenadas no banco de dad
 
 ### Usuário
 
-- `id`: identificador único do usuário. Novos usuários recebem um UUID gerado no navegador.
+- `id`: identificador único do usuário. A conta de demonstração tem `id` `"1"`; novos usuários recebem um UUID gerado no navegador.
 - `nome`: nome do usuário.
 - `email`: endereço de e-mail normalizado para letras minúsculas.
 - `senha`: senha utilizada na autenticação simulada.
@@ -127,8 +129,8 @@ As informações de cotação dos ativos **não são armazenadas no banco de dad
 - `usuarioId`: referência ao usuário responsável pelo registro.
 - `ativo`: para ações e fundos, o ticker da B3 (formato `PETR4` ou `HGLG11`; exemplos de cotação sem token: **PETR4, MGLU3, VALE3 ou ITUB4**). Para renda fixa e criptomoedas, o nome livre do ativo (ex.: "Bitcoin", "Tesouro Selic 2029").
 - `tipo`: tipo de investimento (`acoes`, `renda-fixa`, `fundos` ou `criptomoedas`).
-- `quantidade`: quantidade de ativos, armazenada como número.
-- `valor`: valor investido na operação, armazenado como número.
+- `quantidade`: quantidade de cotas, informada pelo usuário e armazenada como número.
+- `valor`: valor investido na operação, armazenado como número. Em ações e fundos é calculado como quantidade × cotação atual (brapi.dev); se a cotação não estiver disponível, e em renda fixa e criptomoedas, é informado pelo usuário.
 - `data`: data em que o investimento foi realizado, no formato `YYYY-MM-DD`.
 - `criadoEm`: data de criação em formato ISO 8601.
 
@@ -178,7 +180,7 @@ https://brapi.dev/api/v2/stocks/quote?symbols=PETR4
 ### Fluxo
 
 ```text
-Usuário informa o ticker
+Usuário informa o ticker (o ativo não precisa estar cadastrado)
         ↓
 Validação do formato
         ↓
@@ -244,7 +246,7 @@ Cada página HTML carrega apenas o módulo de entrada correspondente com `type="
 - **jQuery 4.0.0** é utilizado para seleção de elementos, manipulação do DOM, eventos e renderização das tabelas.
 - A busca instantânea das tabelas de gastos e investimentos usa jQuery em `assets/js/ui/table-search.js`.
 - **jQuery Mask Plugin 1.14.16** aplica máscaras de moeda e quantidade nos formulários.
-- As bibliotecas são servidas localmente em `assets/vendor/jquery/` e `assets/vendor/jquery-mask/`.
+- As bibliotecas são servidas localmente em `assets/vendor/jquery/` e `assets/vendor/jquery-mask/`. Elas também constam como dependências no `package.json`, que é a origem das cópias em `assets/vendor/`.
 
 ### Validação
 
@@ -272,6 +274,8 @@ A biblioteca `jquery-validation` não é utilizada.
 - **HTML5**
 - **CSS puro (CSS3)**
 - **Bootstrap 5.3.8**
+- **Bootstrap Icons 1.11.3** (servido localmente em `assets/vendor/bootstrap-icons/`)
+- **Google Fonts** — fonte Inter, por CDN
 - **JavaScript ES6+** com ES Modules
 - **jQuery 4.0.0**
 - **jQuery Mask Plugin 1.14.16**
@@ -281,6 +285,8 @@ A biblioteca `jquery-validation` não é utilizada.
 - **NPM**
 - **Git**
 - **GitHub**
+- **gh-pages 6.3.0** — ferramenta de publicação no GitHub Pages (`devDependency`)
+- **ESLint, Stylelint e Prettier** — análise estática e formatação (`npm run lint` e `npm run format`)
 
 ### Arquitetura CSS
 
@@ -292,6 +298,8 @@ O projeto utiliza **CSS puro**, organizado nos seguintes arquivos:
 - `assets/css/components.css`: componentes reutilizáveis da interface.
 - `assets/css/pages.css`: estilos específicos das páginas.
 
+As páginas carregam o `bootstrap.min.css` antes desses arquivos; o `tokens.css` sobrescreve as variáveis `--bs-*` com os tokens do projeto. O JavaScript do Bootstrap (`bootstrap.bundle.min.js`) é carregado apenas em `gastos.html`, onde o modal de ajuda o utiliza. O menu de navegação em telas pequenas usa o elemento nativo `<details>`, sem JavaScript.
+
 ---
 
 ## 8. Limitações Conhecidas
@@ -300,5 +308,5 @@ O projeto utiliza **CSS puro**, organizado nos seguintes arquivos:
 - As senhas são armazenadas em texto no `db.json` porque o projeto é acadêmico e não utiliza backend.
 - O JSON Server não aplica autorização por usuário; o isolamento é feito pelas consultas da aplicação.
 - O JSON Server serve a raiz do projeto (incluindo `db.json` e o código-fonte) e não aplica controle de acesso aos arquivos estáticos. Por isso, os scripts são vinculados a `127.0.0.1` e não devem ser expostos na rede.
-- Edição e exclusão de gastos e investimentos não fazem parte desta entrega.
+- Edição e exclusão de gastos e investimentos ficaram fora do escopo do projeto.
 - A aplicação depende de execução local e da disponibilidade da brapi.dev para cotações; a publicação no GitHub Pages não fornece a API fake.

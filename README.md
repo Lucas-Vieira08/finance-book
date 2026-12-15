@@ -22,14 +22,14 @@ O objetivo é centralizar informações financeiras pessoais em uma única aplic
 
 O FinanceBook possui caráter exclusivamente informativo e organizacional. A aplicação não realiza movimentações financeiras reais, pagamentos, transferências ou operações de compra e venda de ativos.
 
-> **Escopo da Entrega 3:** esta entrega implementa o núcleo funcional da aplicação: cadastro e login simulados, criação e listagem de gastos e investimentos, filtros, dashboard, validação de formulários, persistência com JSON Server e consulta de cotações na brapi.dev. Edição e exclusão de registros permanecem fora do escopo desta entrega.
+> **Escopo da versão final (Entrega 3):** a aplicação implementa cadastro e login simulados, criação e listagem de gastos e investimentos, filtros, dashboard, validação de formulários, persistência com JSON Server e consulta de cotações na brapi.dev. Edição e exclusão de registros ficaram fora do escopo do projeto.
 
 ---
 
 ## 🎨 Prototipação
 
-**Figma/Stitch:** O protótipo inicial foi desenvolvido no Stitch. Refinamentos específicos poderão ser realizados no Figma.\
-**Protótipo inicial:** [Stitch](https://stitch.withgoogle.com/projects/18410765180009445588)
+**Protótipo:** desenvolvido no Stitch.\
+**Link do protótipo:** [Stitch](https://stitch.withgoogle.com/projects/18410765180009445588)
 
 ---
 
@@ -53,6 +53,8 @@ As principais tecnologias do projeto são listadas abaixo. Esta é uma lista das
 - CSS puro (CSS3)
 - JavaScript ES6+ com módulos nativos (ES Modules)
 - Bootstrap 5.3.8
+- Bootstrap Icons 1.11.3 — ícones da interface, servidos localmente em `assets/vendor/bootstrap-icons/`
+- Google Fonts — fonte Inter, carregada por CDN (`fonts.googleapis.com`)
 - jQuery 4.0.0 — manipulação do DOM, tabelas e eventos
 - jQuery Mask Plugin 1.14.16 — máscaras de moeda e quantidade
 - JSON Server 0.17.4 — API fake local e persistência em `db.json`
@@ -62,8 +64,9 @@ As principais tecnologias do projeto são listadas abaixo. Esta é uma lista das
 - NPM
 - Git
 - GitHub
+- gh-pages 6.3.0 — ferramenta de publicação no GitHub Pages (`devDependency`)
 
-As bibliotecas jQuery e jQuery Mask são servidas localmente em `assets/vendor/` para evitar dependência de CDN em tempo de execução.
+Bootstrap, jQuery, jQuery Mask e Bootstrap Icons são servidos localmente em `assets/vendor/`, sem CDN em tempo de execução. Bootstrap, jQuery e jQuery Mask também são dependências do NPM (`package.json`), que é a origem das cópias em `assets/vendor/`; o Bootstrap Icons foi copiado diretamente da distribuição oficial. A única dependência externa carregada por CDN é a fonte **Inter** (Google Fonts); sem conexão, o navegador usa uma fonte do sistema.
 
 ---
 
@@ -71,14 +74,14 @@ As bibliotecas jQuery e jQuery Mask são servidas localmente em `assets/vendor/`
 
 A aplicação integra a **brapi.dev**, uma API pública de cotações de ativos, para complementar as informações da carteira do usuário.
 
-A consulta é feita de forma assíncrona na página de investimentos, sem token para os ativos de teste listados abaixo, utilizando a versão v2 da API. Ativos sem cobertura gratuita podem retornar erro de token. A cotação é exibida em tela e não é armazenada no banco de dados.
+A consulta é feita de forma assíncrona na página de investimentos, a partir de um ticker informado pelo usuário; não é necessário ter o ativo cadastrado. Funciona sem token para os ativos de teste listados abaixo, utilizando a versão v2 da API. Ativos sem cobertura gratuita podem retornar erro de token. A cotação é exibida em tela e não é armazenada no banco de dados.
 
 **API:** brapi.dev\
 **Endpoint:** `GET https://brapi.dev/api/v2/stocks/quote?symbols={ATIVO}`\
 **Ativos de teste sem token:** `PETR4`, `MGLU3`, `VALE3` e `ITUB4`\
 **Integração:** implementada na Entrega 3
 
-A aplicação valida o ticker antes da consulta e trata indisponibilidade, ativo não encontrado e falhas de rede com mensagens no formulário. No cadastro de ações e fundos, a cotação atual também calcula a quantidade a partir do valor investido.
+A aplicação valida o ticker antes da consulta e trata indisponibilidade, ativo não encontrado e falhas de rede com mensagens no formulário. No cadastro de ações e fundos, o usuário informa a quantidade de cotas e a cotação atual calcula o valor investido; se a consulta falhar, o valor é informado manualmente. Em renda fixa e criptomoedas, quantidade e valor são informados pelo usuário.
 
 ---
 
@@ -141,24 +144,37 @@ Os endpoints são fornecidos pelo JSON Server a partir de `db.json`:
 - `GET /investimentos`
 - `POST /investimentos`
 
-Os dados iniciais de demonstração ficam em `db.json`. Novos registros criados pela aplicação são gravados nesse arquivo.
+O `db.json` traz a conta de demonstração e alguns gastos e investimentos de exemplo. Contas e registros criados pela aplicação (inclusive durante a apresentação) são gravados nesse arquivo.
 
-> **Atenção ao `db.json`:** o GitHub Pages publica o repositório inteiro, inclusive o `db.json`. Ele contém apenas a conta de demonstração; não faça commit do `db.json` depois de cadastros reais, pois ele ficaria público, com senhas em texto.
+> **Atenção ao `db.json`:** o GitHub Pages publica o repositório inteiro, inclusive o `db.json`. Ele deve ser versionado apenas com os dados de demonstração; não faça commit do `db.json` depois de cadastros reais, pois ficaria público, com senhas em texto.
 
 > **Limitações:** projeto acadêmico com sessão simulada, sem autenticação real, criptografia de senhas, controle de acesso no servidor ou edição/exclusão de registros. A aplicação deve ser executada localmente; o JSON Server serve a raiz do projeto e expõe `db.json` e os endpoints, por isso os scripts são vinculados a `127.0.0.1`. A publicação no GitHub Pages não fornece a API fake necessária.
 
 ---
 
-## ✅ Checklist da Entrega 3
+## ✅ Checklist de Funcionalidades
 
-Itens implementados e que sei explicar. Evidências com arquivo e linhas em [docs/checklist.md](/docs/checklist.md).
+Todos os itens abaixo foram implementados. As evidências, com arquivo e linhas, estão em [docs/checklist.md](/docs/checklist.md).
 
+- [x] **ID 01** — Protótipo de interfaces adaptáveis para mobile e desktop (Stitch).
+- [x] **ID 02** — Layout responsivo com Bootstrap (Flexbox/Grid).
+- [x] **ID 03** — Layout responsivo com CSS puro (Flexbox/Grid).
+- [x] **ID 04** — Componentes e JavaScript do Bootstrap (modal de ajuda em `gastos.html`).
+- [x] **ID 05** — Unidades relativas (`rem`, `%`, `vw`, `clamp()`).
+- [x] **ID 06** — Design System (`tokens.css` e `docs/design.md`).
+- **ID 07** — Não aplicável: o projeto usa CSS puro, sem Sass/SCSS.
+- [x] **ID 08** — Tipografia fluida com `clamp()`.
+- [x] **ID 09** — Imagens responsivas com CSS.
+- [x] **ID 10** — Imagens WebP com `srcset`/`sizes` e `loading="lazy"`.
 - [x] **ID 11** — Validação HTML nativa, com mensagens de erro e de sucesso (`validation.js`, formulários HTML).
 - [x] **ID 12** — Expressões regulares (`patterns` em `validation.js`).
 - [x] **ID 13** — Checkbox, radio e select coletando dados que chegam ao objeto enviado ao `POST`.
 - [x] **ID 14** — Leitura e escrita no Web Storage (`session.js`, `storage.js`).
+- [x] **ID 15** — Ambiente com Node.js e NPM (`package.json`).
+- [x] **ID 16** — Versionamento com Git/GitHub, com as tags `entrega-2` e `entrega-3`.
 - [x] **ID 17** — README padronizado, com este checklist.
 - [x] **ID 18** — Arquivos organizados de forma modular (`assets/js/core`, `services`, `ui`, `pages`).
+- [x] **ID 19** — ESLint, Stylelint e Prettier configurados.
 - [x] **ID 20** — jQuery manipulando o DOM, eventos e animação (`tables.js`, `table-search.js`, `feedback.js`).
 - [x] **ID 21** — Plugin jQuery Mask (`masks.js`).
 - [x] **ID 22** — `POST` para o JSON Server (`api.js`, `services/`).
@@ -167,9 +183,7 @@ Itens implementados e que sei explicar. Evidências com arquivo e linhas em [doc
 
 ---
 
-## 🖥️ Telas da Aplicação
-
-> **Pendente:** as capturas de tela das páginas ainda não foram adicionadas a este README.
+## 🖥️ Páginas da Aplicação
 
 Páginas HTML implementadas:
 
@@ -196,13 +210,15 @@ assets/js/
 
 Cada página carrega seu próprio módulo com `type="module"`, mantendo as responsabilidades separadas e evitando código global compartilhado.
 
-## ✅ Funcionalidades da Entrega 3
+## ✅ Funcionalidades
 
 - Cadastro de usuário e login com sessão simulada.
 - Proteção de páginas internas com redirecionamento para o login.
 - Criação de gastos com descrição, valor, categoria, data, forma de pagamento e recorrência.
+- Cadastro de investimentos com ativo, tipo, quantidade de cotas, valor investido e data.
 - Listagem de gastos do usuário autenticado com filtros por categoria e período.
-- Criação e listagem de investimentos.
+- Criação e listagem de investimentos, com busca instantânea nas tabelas.
+- Filtros de gastos mantidos no `localStorage` entre visitas.
 - Dashboard com total de gastos, total investido, quantidade de ativos e distribuição por categoria.
 - Validação nativa, expressões regulares e mensagens customizadas.
 - Máscaras de moeda e quantidade com jQuery Mask.

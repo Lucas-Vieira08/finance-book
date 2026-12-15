@@ -1,7 +1,8 @@
 # Design System — FinanceBook
 
 > **Framework:** Bootstrap 5.3.8  
-> **Fonte:** Inter (Google Fonts)  
+> **Fonte:** Inter (Google Fonts, carregada por CDN)  
+> **Ícones:** Bootstrap Icons 1.11.3 (servidos localmente)  
 > **Protótipo:** [Stitch](https://stitch.withgoogle.com/projects/18410765180009445588)
 
 ---
@@ -75,7 +76,7 @@
 - Header: `#F8FAFC` + `label-sm`
 - Row hover: `#F8FAFC`
 - Colunas numéricas: alinhadas à direita + `tabular-nums`
-- Tabelas devem ser responsivas
+- Tabelas responsivas: em telas pequenas as linhas são empilhadas, com o rótulo de cada coluna (`data-label`) antes do valor (`.fb-table-stack`)
 
 ### Chips
 
@@ -106,7 +107,7 @@
 ### Cotações
 
 - Card com ativo, cotação atual e variação
-- Integração com a API pública `brapi.dev` implementada na Entrega 3
+- Integração com a API pública `brapi.dev`, consultada a partir do ticker informado (o ativo não precisa estar cadastrado)
 - Exibir feedback de carregamento, sucesso e erro caso a API esteja indisponível
 
 ---
@@ -131,7 +132,7 @@
 **Navegação:**
 
 - Desktop: navbar completa
-- Mobile: menu hambúrguer
+- Mobile: menu hambúrguer implementado com o elemento nativo `<details>`/`<summary>`, sem JavaScript
 - Conteúdo reorganizado conforme o tamanho da tela
 
 ---
@@ -141,7 +142,8 @@
 - `max-width: 100%`
 - `height: auto`
 - Preferência por formatos `WebP` ou `AVIF`
-- Utilizar carregamento `lazy` quando aplicável
+- Utilizar carregamento `lazy` nas imagens abaixo da dobra (a imagem principal da página inicial usa `eager`; a ilustração da seção de recursos usa `lazy`)
+- Utilizar `srcset` e `sizes` para carregamento adaptativo
 - Imagens devem se adaptar ao espaço disponível
 
 ---
@@ -164,5 +166,5 @@ O protótipo inicial foi feito no Stitch. A implementação mantém a identidade
 | Navegação                              | Menu lateral (desktop) e barra inferior (celular) | Barra superior e menu sanduíche (`<details>`) no celular                  | Mais simples com Bootstrap e sem JavaScript adicional. |
 | Formulários                            | Painel lateral sobre a listagem                   | Páginas separadas (`gasto-form.html`, `investimento-form.html`)           | Permite validação e envio independentes da listagem.   |
 | Login e cadastro                       | Cartão único com abas, cadastro em tela dividida  | Páginas `login.html` e `cadastro.html` separadas                          | Uma rota por responsabilidade.                         |
-| Edição e exclusão                      | Presentes                                         | Fora do escopo da Entrega 3                                               | Declarado no README.                                   |
+| Edição e exclusão                      | Presentes                                         | Fora do escopo do projeto                                                 | Declarado no README.                                   |
 | Notas, orçamento, saldo e estatísticas | Presentes como exemplo                            | Não implementados                                                         | Não fazem parte dos requisitos; evita dados fictícios. |
